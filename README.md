@@ -1,10 +1,17 @@
-# InboxPilot
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="logo/logo-horizontal-dark.svg">
+    <img src="logo/logo-horizontal.svg" alt="Ai Mail Tracker" width="480">
+  </picture>
+</p>
 
-Your inbox turned into a job-search tracker. InboxPilot connects to Gmail, classifies and
-prioritizes every new email, and builds an application board (Applied, Assessment,
+# Ai Mail Tracker
+
+Your inbox turned into a job-search tracker. Ai Mail Tracker connects to Gmail, classifies
+and prioritizes every new email, and builds an application board (Applied, Assessment,
 Interview, Offer, Rejected, Not delivered) with reminders for deadlines, bounces and silence.
 
-See `AI email tracker app - project plan.pdf` for the full plan.
+Design decisions are recorded in [`docs/decisions/`](docs/decisions/).
 
 ## Layout
 
@@ -16,6 +23,8 @@ See `AI email tracker app - project plan.pdf` for the full plan.
 | `backend/worker/` | Background worker: Gmail sync, rules, LLM (from week 2) |
 | `infra/terraform/` | Google Cloud resources |
 | `ai-testset/` | Hand-labelled emails for measuring the classifier |
+| `docs/decisions/` | Why key choices were made (for example, the AI model) |
+| `logo/` | Logo files (SVG and PNG, light and dark versions, app icon, favicon) |
 | `.github/workflows/` | CI: tests, lint, image build and scan, Terraform validate |
 
 ## Run it locally
