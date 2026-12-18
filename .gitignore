@@ -1,0 +1,30 @@
+# Secrets
+.env
+*.pem
+*-key.json
+credentials*.json
+
+# Build output
+target/
+node_modules/
+dist/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# AI test set: real emails stay local
+ai-testset/data/
+
+# GitHub Copilot app-modernization tooling (telemetry hooks), not part of this project
+.github/modernize/

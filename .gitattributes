@@ -1,0 +1,5 @@
+# Keep LF in the repo and in checkouts: Dockerfiles, shell steps and nginx templates run on Linux.
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.jar binary
