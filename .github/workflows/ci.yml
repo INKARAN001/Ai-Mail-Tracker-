@@ -64,8 +64,6 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
-          # Reviewed exceptions, each with a reason and an expiry date.
-          trivyignores: .trivyignore
 
   terraform:
     runs-on: ubuntu-latest
