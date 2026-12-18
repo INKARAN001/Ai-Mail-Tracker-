@@ -38,7 +38,8 @@ Needs JDK 21, Node 22 and Docker Desktop.
    - Credentials > Create OAuth client ID > Web application. Authorized redirect URI:
      `http://localhost:5173/api/v1/auth/google/callback`
 2. **Config.** `cp .env.example .env` and fill it in. Generate the key with `openssl rand -base64 32`.
-3. **Infrastructure.** `docker compose up -d` (Postgres, Redis, Pub/Sub emulator).
+3. **Infrastructure.** `docker compose up -d` (Postgres on port 5433, Redis, Pub/Sub emulator).
+   Port 5433 avoids clashing with a PostgreSQL already installed on your computer.
 4. **API.** Load `.env` into your shell, then:
    ```sh
    cd backend && mvn -pl api -am spring-boot:run

@@ -8,7 +8,8 @@ services:
       POSTGRES_DB: inboxpilot
       POSTGRES_USER: inboxpilot
       POSTGRES_PASSWORD: inboxpilot
-    ports: ["5432:5432"]
+    # Host port 5433, not 5432: a locally installed PostgreSQL often already uses 5432.
+    ports: ["5433:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U inboxpilot"]
@@ -29,7 +30,7 @@ services:
     build: { context: backend, dockerfile: Dockerfile, args: { MODULE: api } }
     env_file: .env
     environment:
-      DB_URL: jdbc:postgresql://postgres:5432/inboxpilot
+      MAILTRACKER_DB_URL: jdbc:postgresql://postgres:5432/inboxpilot
       PUBSUB_EMULATOR_HOST: pubsub:8085
     ports: ["8080:8080"]
     depends_on:
@@ -40,7 +41,7 @@ services:
     build: { context: backend, dockerfile: Dockerfile, args: { MODULE: worker } }
     env_file: .env
     environment:
-      DB_URL: jdbc:postgresql://postgres:5432/inboxpilot
+      MAILTRACKER_DB_URL: jdbc:postgresql://postgres:5432/inboxpilot
       PUBSUB_EMULATOR_HOST: pubsub:8085
       PORT: "8080"
     depends_on: [api]
