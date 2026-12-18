@@ -14,7 +14,9 @@ function SignIn() {
   const failed = new URLSearchParams(window.location.search).has("login_error");
   return (
     <Centered>
-      <h1 className="text-3xl font-semibold">InboxPilot</h1>
+      <h1>
+        <img src="/logo.svg" alt="Ai Mail Tracker" className="h-40 w-auto" />
+      </h1>
       <p className="mt-2 max-w-sm text-center text-slate-600">
         Your inbox turned into a job-search tracker. Never miss a reply, a deadline or a bounced application.
       </p>
@@ -27,7 +29,7 @@ function SignIn() {
         Sign in with Google
       </a>
       <p className="mt-3 max-w-sm text-center text-xs text-slate-500">
-        InboxPilot asks for permission to read and label your Gmail. It stores summaries, never full emails.
+        Ai Mail Tracker asks for permission to read and label your Gmail. It stores summaries, never full emails.
       </p>
     </Centered>
   );
@@ -45,7 +47,9 @@ function Home({ me }: { me: Me }) {
   return (
     <div className="mx-auto max-w-3xl p-6">
       <header className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">InboxPilot</h1>
+        <h1>
+          <img src="/logo-horizontal.svg" alt="Ai Mail Tracker" className="h-9 w-auto" />
+        </h1>
         <button
           onClick={() => signOut.mutate()}
           disabled={signOut.isPending}
