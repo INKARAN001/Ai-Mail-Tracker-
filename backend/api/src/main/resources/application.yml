@@ -1,0 +1,64 @@
+server:
+  port: ${PORT:8080}
+  # Cloud Run sits behind a proxy: trust X-Forwarded-* so OAuth redirect URIs use https.
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        secure: ${COOKIE_SECURE:false}
+        same-site: lax
+
+spring:
+  application:
+    name: inboxpilot-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/inboxpilot}
+    username: ${DB_USER:inboxpilot}
+    password: ${DB_PASSWORD:inboxpilot}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  session:
+    timeout: 7d
+    jdbc:
+      # Tables come from Flyway (V2__spring_session.sql).
+      initialize-schema: never
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            # gmail.modify already includes read access, so gmail.readonly is not requested.
+            scope:
+              - openid
+              - email
+              - profile
+              - https://www.googleapis.com/auth/gmail.modify
+            redirect-uri: "{baseUrl}/api/v1/auth/{registrationId}/callback"
+
+inboxpilot:
+  # 32 random bytes, base64. Generate with: openssl rand -base64 32
+  token-encryption-key: ${TOKEN_ENCRYPTION_KEY}
+  # Where the browser lands after sign-in. "/" works when the frontend proxies /api.
+  frontend-url: ${FRONTEND_URL:/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    # Never let token exchange details reach the logs.
+    org.springframework.security.oauth2: INFO
