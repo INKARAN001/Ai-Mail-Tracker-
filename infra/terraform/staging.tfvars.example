@@ -1,0 +1,5 @@
+# Copy to staging.tfvars (git-ignored) and run:
+#   terraform plan -var-file=staging.tfvars
+project_id  = "inboxpilot-staging"
+environment = "staging"
+region      = "asia-south1"
