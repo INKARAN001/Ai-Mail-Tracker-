@@ -22,7 +22,7 @@ resource "google_project_service" "enabled" {
 }
 
 resource "google_artifact_registry_repository" "images" {
-  repository_id = "inboxpilot"
+  repository_id = "mailtracker"
   location      = var.region
   format        = "DOCKER"
   description   = "api, worker and web images"

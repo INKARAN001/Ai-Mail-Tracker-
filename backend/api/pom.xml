@@ -5,17 +5,17 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>app.inboxpilot</groupId>
-        <artifactId>inboxpilot-backend</artifactId>
+        <groupId>app.mailtracker</groupId>
+        <artifactId>mailtracker-backend</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>api</artifactId>
-    <name>InboxPilot API</name>
+    <name>Ai Mail Tracker API</name>
 
     <dependencies>
         <dependency>
-            <groupId>app.inboxpilot</groupId>
+            <groupId>app.mailtracker</groupId>
             <artifactId>common</artifactId>
         </dependency>
         <dependency>

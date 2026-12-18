@@ -3,12 +3,12 @@ server:
 
 spring:
   application:
-    name: inboxpilot-worker
+    name: mailtracker-worker
   # Project-specific names: a generic DB_PASSWORD set for another project must not leak in.
   datasource:
-    url: ${MAILTRACKER_DB_URL:jdbc:postgresql://localhost:5433/inboxpilot}
-    username: ${MAILTRACKER_DB_USER:inboxpilot}
-    password: ${MAILTRACKER_DB_PASSWORD:inboxpilot}
+    url: ${MAILTRACKER_DB_URL:jdbc:postgresql://localhost:5433/mailtracker}
+    username: ${MAILTRACKER_DB_USER:mailtracker}
+    password: ${MAILTRACKER_DB_PASSWORD:mailtracker}
   jpa:
     open-in-view: false
     hibernate:

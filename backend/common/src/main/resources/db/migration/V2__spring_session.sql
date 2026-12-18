@@ -1,4 +1,4 @@
--- Spring Session JDBC tables (copied from spring-session-jdbc 3.5.7, schema-postgresql.sql).
+-- Spring Session JDBC tables (same as schema-postgresql.sql in spring-session-jdbc 4.2.0).
 -- Sessions live in Postgres so every Cloud Run instance of the API sees the same sign-ins.
 -- spring.session.jdbc.initialize-schema is "never": Flyway owns the schema.
 

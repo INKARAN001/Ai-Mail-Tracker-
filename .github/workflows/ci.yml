@@ -54,13 +54,13 @@ jobs:
         with:
           context: ${{ matrix.context }}
           build-args: ${{ matrix.args }}
-          tags: inboxpilot-${{ matrix.name }}:ci
+          tags: mailtracker-${{ matrix.name }}:ci
           load: true
           push: false
       - name: Scan image for vulnerabilities
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: inboxpilot-${{ matrix.name }}:ci
+          image-ref: mailtracker-${{ matrix.name }}:ci
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"

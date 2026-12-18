@@ -1,13 +1,13 @@
 # One service account per service, each with only what it needs.
 
 resource "google_service_account" "api" {
-  account_id   = "inboxpilot-api"
-  display_name = "InboxPilot API (Cloud Run)"
+  account_id   = "mailtracker-api"
+  display_name = "Ai Mail Tracker API (Cloud Run)"
 }
 
 resource "google_service_account" "worker" {
-  account_id   = "inboxpilot-worker"
-  display_name = "InboxPilot worker (Cloud Run)"
+  account_id   = "mailtracker-worker"
+  display_name = "Ai Mail Tracker worker (Cloud Run)"
 }
 
 # The API queues jobs; the worker reads them.

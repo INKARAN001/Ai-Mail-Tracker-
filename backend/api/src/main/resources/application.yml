@@ -11,12 +11,12 @@ server:
 
 spring:
   application:
-    name: inboxpilot-api
+    name: mailtracker-api
   # Project-specific names: a generic DB_PASSWORD set for another project must not leak in.
   datasource:
-    url: ${MAILTRACKER_DB_URL:jdbc:postgresql://localhost:5433/inboxpilot}
-    username: ${MAILTRACKER_DB_USER:inboxpilot}
-    password: ${MAILTRACKER_DB_PASSWORD:inboxpilot}
+    url: ${MAILTRACKER_DB_URL:jdbc:postgresql://localhost:5433/mailtracker}
+    username: ${MAILTRACKER_DB_USER:mailtracker}
+    password: ${MAILTRACKER_DB_PASSWORD:mailtracker}
   jpa:
     open-in-view: false
     hibernate:
@@ -43,7 +43,7 @@ spring:
               - https://www.googleapis.com/auth/gmail.modify
             redirect-uri: "{baseUrl}/api/v1/auth/{registrationId}/callback"
 
-inboxpilot:
+mailtracker:
   # 32 random bytes, base64. Generate with: openssl rand -base64 32
   token-encryption-key: ${TOKEN_ENCRYPTION_KEY}
   # Where the browser lands after sign-in. "/" works when the frontend proxies /api.

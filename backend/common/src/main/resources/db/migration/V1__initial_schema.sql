@@ -1,4 +1,4 @@
--- InboxPilot MVP schema. Tables follow the "Data model" section of the project plan,
+-- Ai Mail Tracker MVP schema. Tables follow the "Data model" section of the project plan,
 -- plus push_subscriptions (needed by POST /push/subscribe, missing from the plan).
 -- Emails keep extracted fields and a summary only, never the full body.
 

@@ -5,13 +5,13 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>app.inboxpilot</groupId>
-        <artifactId>inboxpilot-backend</artifactId>
+        <groupId>app.mailtracker</groupId>
+        <artifactId>mailtracker-backend</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>common</artifactId>
-    <name>InboxPilot common</name>
+    <name>Ai Mail Tracker common</name>
     <description>Shared entities, repositories, database migrations and token encryption.</description>
 
     <dependencies>

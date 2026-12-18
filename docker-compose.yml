@@ -5,14 +5,14 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: inboxpilot
-      POSTGRES_USER: inboxpilot
-      POSTGRES_PASSWORD: inboxpilot
+      POSTGRES_DB: mailtracker
+      POSTGRES_USER: mailtracker
+      POSTGRES_PASSWORD: mailtracker
     # Host port 5433, not 5432: a locally installed PostgreSQL often already uses 5432.
     ports: ["5433:5432"]
-    volumes: [pgdata:/var/lib/postgresql/data]
+    volumes: [mailtracker-pgdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U inboxpilot"]
+      test: ["CMD-SHELL", "pg_isready -U mailtracker"]
       interval: 5s
       retries: 10
 
@@ -22,7 +22,7 @@ services:
 
   pubsub:
     image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
-    command: gcloud beta emulators pubsub start --project=inboxpilot-local --host-port=0.0.0.0:8085
+    command: gcloud beta emulators pubsub start --project=mailtracker-local --host-port=0.0.0.0:8085
     ports: ["8085:8085"]
 
   api:
@@ -30,7 +30,7 @@ services:
     build: { context: backend, dockerfile: Dockerfile, args: { MODULE: api } }
     env_file: .env
     environment:
-      MAILTRACKER_DB_URL: jdbc:postgresql://postgres:5432/inboxpilot
+      MAILTRACKER_DB_URL: jdbc:postgresql://postgres:5432/mailtracker
       PUBSUB_EMULATOR_HOST: pubsub:8085
     ports: ["8080:8080"]
     depends_on:
@@ -41,7 +41,7 @@ services:
     build: { context: backend, dockerfile: Dockerfile, args: { MODULE: worker } }
     env_file: .env
     environment:
-      MAILTRACKER_DB_URL: jdbc:postgresql://postgres:5432/inboxpilot
+      MAILTRACKER_DB_URL: jdbc:postgresql://postgres:5432/mailtracker
       PUBSUB_EMULATOR_HOST: pubsub:8085
       PORT: "8080"
     depends_on: [api]
@@ -55,4 +55,4 @@ services:
     depends_on: [api]
 
 volumes:
-  pgdata:
+  mailtracker-pgdata:
