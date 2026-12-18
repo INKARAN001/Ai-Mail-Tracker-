@@ -11,6 +11,7 @@ import org.springframework.security.oauth2.client.authentication.OAuth2Authentic
 import org.springframework.security.oauth2.core.OAuth2RefreshToken;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -48,8 +49,17 @@ public class GoogleLoginSuccessHandler implements AuthenticationSuccessHandler {
         OAuth2AuthorizedClient client = clients.loadAuthorizedClient(registrationId, token.getName());
         OAuth2RefreshToken refresh = client == null ? null : client.getRefreshToken();
 
-        var linked = linker.link(oidc.getSubject(), oidc.getEmail(), oidc.getFullName(),
-                refresh == null ? null : refresh.getTokenValue());
+        AccountLinkService.Linked linked;
+        try {
+            linked = linker.link(oidc.getSubject(), oidc.getEmail(), oidc.getFullName(),
+                    refresh == null ? null : refresh.getTokenValue());
+        } catch (AccountLinkService.EmailInUseException e) {
+            // Spring has already signed the user in by now: undo that before refusing.
+            clients.removeAuthorizedClient(registrationId, token.getName());
+            new SecurityContextLogoutHandler().logout(request, response, authentication);
+            response.sendRedirect(frontendUrl + "?login_error=email_in_use");
+            return;
+        }
 
         clients.removeAuthorizedClient(registrationId, token.getName());
 

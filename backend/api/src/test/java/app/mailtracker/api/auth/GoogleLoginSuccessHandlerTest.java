@@ -96,6 +96,19 @@ class GoogleLoginSuccessHandlerTest {
     }
 
     @Test
+    void emailOwnedByAnotherGoogleAccountSignsTheUserOutWithAClearError() throws Exception {
+        googleReturns("1//new-token");
+        when(linker.link(eq("sub-1"), any(), any(), any())).thenThrow(new AccountLinkService.EmailInUseException());
+        var session = request.getSession();
+
+        handler.onAuthenticationSuccess(request, response, authentication);
+
+        assertThat(response.getRedirectedUrl()).isEqualTo("/?login_error=email_in_use");
+        assertThat(((org.springframework.mock.web.MockHttpSession) session).isInvalid()).isTrue();
+        verify(clients).removeAuthorizedClient("google", "sub-1");
+    }
+
+    @Test
     void stillNoTokenAfterForcedConsentStopsInsteadOfLooping() throws Exception {
         googleReturns(null);
         when(linker.link(eq("sub-1"), any(), any(), isNull())).thenReturn(new AccountLinkService.Linked(user, false));

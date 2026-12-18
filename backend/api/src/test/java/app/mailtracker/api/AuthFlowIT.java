@@ -17,6 +17,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
@@ -111,6 +112,16 @@ class AuthFlowIT {
         assertThat(linker.link("sub-1", "student@example.com", "A Student", null).hasRefreshToken()).isTrue();
         assertThat(accounts.findByUserId(user.getId()).orElseThrow().getRefreshTokenEnc()).isEqualTo(stored);
         assertThat(users.count()).isEqualTo(1);
+    }
+
+    @Test
+    void aNewGoogleAccountCannotTakeOverAnEmailThatIsAlreadyLinked() {
+        linker.link("sub-old", "reused@example.com", "Old Owner", "1//old-token");
+
+        assertThatThrownBy(() -> linker.link("sub-new", "reused@example.com", "New Owner", "1//new-token"))
+                .isInstanceOf(AccountLinkService.EmailInUseException.class);
+        assertThat(users.count()).isEqualTo(1);
+        assertThat(users.findByGoogleSubject("sub-old")).isPresent();
     }
 
     @Test

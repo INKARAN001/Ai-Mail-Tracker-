@@ -6,7 +6,8 @@ server:
     session:
       cookie:
         http-only: true
-        secure: ${COOKIE_SECURE:false}
+        # Secure unless told otherwise: only local HTTP development sets COOKIE_SECURE=false.
+        secure: ${COOKIE_SECURE:true}
         same-site: lax
 
 spring:

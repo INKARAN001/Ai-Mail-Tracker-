@@ -29,11 +29,28 @@ public class AccountLinkService {
     public record Linked(User user, boolean hasRefreshToken) {}
 
     /**
+     * The email already belongs to a different Google account, for example because a Google
+     * account was deleted and its address given to a new one. The old user's data must not
+     * be handed to the new account, so sign-in is refused.
+     */
+    public static class EmailInUseException extends RuntimeException {
+        public EmailInUseException() {
+            super("This email is already linked to a different Google account");
+        }
+    }
+
+    /**
      * @param refreshToken may be null: Google omits it when consent was already given.
      *                     The stored token is then kept as it is.
+     * @throws EmailInUseException if another Google account already owns this email.
      */
     @Transactional
     public Linked link(String googleSubject, String email, String name, String refreshToken) {
+        users.findByEmail(email)
+                .filter(owner -> !owner.getGoogleSubject().equals(googleSubject))
+                .ifPresent(owner -> {
+                    throw new EmailInUseException();
+                });
         User user = users.findByGoogleSubject(googleSubject)
                 .orElseGet(() -> users.save(new User(googleSubject, email, name)));
         user.setEmail(email);
