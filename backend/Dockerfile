@@ -2,7 +2,7 @@
 # Builds one backend service. Usage:
 #   docker build -f backend/Dockerfile --build-arg MODULE=api backend
 #   docker build -f backend/Dockerfile --build-arg MODULE=worker backend
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.0-eclipse-temurin-27 AS build
 ARG MODULE
 WORKDIR /src
 COPY . .
