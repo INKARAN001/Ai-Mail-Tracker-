@@ -4,6 +4,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -28,6 +30,20 @@ public class ApiErrorHandler {
                 .map(f -> f.getField() + " " + f.getDefaultMessage())
                 .findFirst().orElse("Invalid request");
         return ResponseEntity.badRequest().body(new ApiError("VALIDATION_FAILED", message));
+    }
+
+    // A security error thrown inside a controller reaches this class before Spring Security's
+    // filters see it, so without these two handlers it would fall through to 500.
+    @ExceptionHandler(AccessDeniedException.class)
+    ResponseEntity<ApiError> handle(AccessDeniedException e) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(new ApiError("FORBIDDEN", "You do not have access to this"));
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    ResponseEntity<ApiError> handle(AuthenticationException e) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(new ApiError("UNAUTHORIZED", "Sign in again"));
     }
 
     @ExceptionHandler(Exception.class)
