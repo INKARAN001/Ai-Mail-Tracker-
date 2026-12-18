@@ -7,7 +7,7 @@ RUN npm run build
 
 # nginx serves the app and proxies /api to the API service, so the browser sees one origin.
 # The unprivileged image runs every nginx process, including the master, as user 101.
-FROM nginxinc/nginx-unprivileged:1.29-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 # Pull in security fixes released after the base image was built (needs root for a moment).
 USER root
 RUN apk upgrade --no-cache
