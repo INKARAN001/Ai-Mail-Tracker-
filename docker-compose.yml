@@ -1,0 +1,57 @@
+# Local development.
+#   docker compose up -d                 -> Postgres, Redis, Pub/Sub emulator (run API, worker and Vite yourself)
+#   docker compose --profile app up -d   -> also API, worker and web in containers (web on http://localhost:3000)
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: inboxpilot
+      POSTGRES_USER: inboxpilot
+      POSTGRES_PASSWORD: inboxpilot
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inboxpilot"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  pubsub:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+    command: gcloud beta emulators pubsub start --project=inboxpilot-local --host-port=0.0.0.0:8085
+    ports: ["8085:8085"]
+
+  api:
+    profiles: [app]
+    build: { context: backend, dockerfile: Dockerfile, args: { MODULE: api } }
+    env_file: .env
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/inboxpilot
+      PUBSUB_EMULATOR_HOST: pubsub:8085
+    ports: ["8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  worker:
+    profiles: [app]
+    build: { context: backend, dockerfile: Dockerfile, args: { MODULE: worker } }
+    env_file: .env
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/inboxpilot
+      PUBSUB_EMULATOR_HOST: pubsub:8085
+      PORT: "8080"
+    depends_on: [api]
+
+  web:
+    profiles: [app]
+    build: { context: frontend }
+    environment:
+      API_UPSTREAM: http://api:8080
+    ports: ["3000:8080"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
