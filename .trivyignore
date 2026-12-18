@@ -1,0 +1,10 @@
+# Vulnerabilities the image scan may skip, each with a reason and an expiry date.
+# After the expiry date the entry stops working and CI fails again, so it can't be forgotten.
+
+# Spring Framework 6.2.19 is the last free 6.2 release. These are fixed only in Spring 7
+# (Spring Boot 4). Neither applies to this app:
+# - CVE-2026-47884 needs XsltView with a "/**" view mapping. The API renders no views; it returns JSON only.
+# - CVE-2026-47890 needs Server-Sent Events with view fragments. The app uses neither.
+# Plan: upgrade to Spring Boot 4 before the staging deploy (week 4).
+CVE-2026-47884 exp:2027-01-31
+CVE-2026-47890 exp:2027-01-31
