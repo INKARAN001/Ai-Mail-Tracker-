@@ -11,7 +11,7 @@ RUN --mount=type=cache,target=/root/.m2 \
     mvn -B -q -pl ${MODULE} -am package -DskipTests \
  && cp ${MODULE}/target/${MODULE}-*.jar /app.jar
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 # Pull in security fixes released after the base image was built.
 RUN apk upgrade --no-cache \
  && addgroup -S app && adduser -S app -G app
