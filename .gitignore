@@ -28,3 +28,6 @@ ai-testset/data/
 
 # GitHub Copilot app-modernization tooling (telemetry hooks), not part of this project
 .github/modernize/
+
+# Project plan: has personal details, kept off GitHub
+/AI email tracker app - project plan.pdf
