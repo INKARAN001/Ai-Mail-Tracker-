@@ -1,0 +1,27 @@
+server:
+  port: ${PORT:8081}
+
+spring:
+  application:
+    name: inboxpilot-worker
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/inboxpilot}
+    username: ${DB_USER:inboxpilot}
+    password: ${DB_PASSWORD:inboxpilot}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  # The API owns migrations; the worker only checks the schema matches.
+  flyway:
+    enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
