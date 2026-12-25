@@ -13,6 +13,22 @@ Interview, Offer, Rejected, Not delivered) with reminders for deadlines, bounces
 
 Design decisions are recorded in [`docs/decisions/`](docs/decisions/).
 
+## Status: in progress
+
+This is a student project being built in stages. What works today and what is still to come:
+
+| Part | Status |
+|---|---|
+| Google sign-in and Gmail connection, encrypted token storage | Working |
+| Gmail sync: reads the last 30 days, then checks for new mail every 5 minutes | Built and tested; first run on a real inbox still to do |
+| Recent-email list on the home page, with category, priority and summary | Built |
+| AI sorting: fixed rules, then Claude Haiku 5.5 for category, priority, company, stage and deadlines | Built and tested; needs an `ANTHROPIC_API_KEY` to run (rules work without one) |
+| Application board (Applied, Assessment, Interview, Offer, Rejected) | Next |
+| Live demo with a sample inbox | Planned |
+| Reminders | Planned |
+
+The description above is the goal, not what the app does yet.
+
 ## Layout
 
 | Path | What |
@@ -20,7 +36,7 @@ Design decisions are recorded in [`docs/decisions/`](docs/decisions/).
 | `frontend/` | React, Vite, TypeScript, Tailwind, TanStack Query |
 | `backend/common/` | Entities, repositories, Flyway migrations, token encryption |
 | `backend/api/` | Spring Boot REST API under `/api/v1`, Google sign-in |
-| `backend/worker/` | Background worker: Gmail sync, rules, LLM (from week 2) |
+| `backend/worker/` | Background worker: Gmail sync on a schedule, then AI sorting |
 | `infra/terraform/` | Google Cloud resources |
 | `ai-testset/` | Hand-labelled emails for measuring the classifier |
 | `docs/decisions/` | Why key choices were made (for example, the AI model) |
@@ -45,6 +61,10 @@ Needs JDK 21, Node 22 and Docker Desktop.
    cd backend && mvn -pl api -am spring-boot:run
    ```
    Flyway creates the schema on first start.
+   The worker, in a second terminal (same `.env`), reads Gmail for every connected account:
+   ```sh
+   cd backend && mvn -pl worker -am spring-boot:run
+   ```
 5. **Frontend.**
    ```sh
    cd frontend && npm install && npm run dev
@@ -64,6 +84,8 @@ cd frontend && npm run lint && npm run build
 
 ## Security notes
 
+- Email bodies are downloaded only to sort them and are never stored. The AI reads sender,
+  subject and the first 2,000 characters of cleaned text; only its summary and fields are kept.
 - Gmail refresh tokens are encrypted (AES-256-GCM) before they are stored, never logged
   and never sent to the browser. Production moves the key to Cloud KMS (week 7).
 - The app asks only for `gmail.modify` (it includes read access), plus sign-in scopes.

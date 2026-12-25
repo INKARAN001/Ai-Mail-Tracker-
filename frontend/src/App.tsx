@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ApiError, getMe, logout, SIGN_IN_URL, type Me } from "./api";
+import { ApiError, getEmails, getMe, logout, SIGN_IN_URL, type EmailItem, type Me } from "./api";
 
 export default function App() {
   const me = useQuery({ queryKey: ["me"], queryFn: getMe });
@@ -79,13 +79,96 @@ function Home({ me }: { me: Me }) {
         </div>
       </section>
 
-      <p className="mt-6 text-sm text-slate-500">
-        Email sync starts in week 2. The smart inbox and application board will appear here.
-      </p>
+      {connected && <Inbox lastSyncedAt={account!.lastSyncedAt} />}
     </div>
   );
 }
 
 function Centered({ children }: { children: React.ReactNode }) {
   return <div className="flex min-h-screen flex-col items-center justify-center p-6">{children}</div>;
+}
+
+function Inbox({ lastSyncedAt }: { lastSyncedAt: string | null }) {
+  // The worker checks Gmail every few minutes; refetch so new mail shows up without a reload.
+  const emails = useQuery({ queryKey: ["emails"], queryFn: getEmails, refetchInterval: 60_000 });
+
+  return (
+    <section className="mt-6">
+      <div className="flex items-baseline justify-between">
+        <h2 className="text-lg font-medium">Recent email</h2>
+        <span className="text-xs text-slate-500">
+          {lastSyncedAt ? `Last checked ${new Date(lastSyncedAt).toLocaleString()}` : "First sync in progress…"}
+        </span>
+      </div>
+      {emails.isPending && <p className="mt-4 text-sm text-slate-500">Loading…</p>}
+      {emails.isError && <p className="mt-4 text-sm text-red-600">Could not load emails.</p>}
+      {emails.data?.length === 0 && (
+        <p className="mt-4 text-sm text-slate-500">
+          No emails yet. The first sync reads the last 30 days and can take a few minutes.
+        </p>
+      )}
+      {emails.data && emails.data.length > 0 && (
+        <ul className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+          {emails.data.map((e) => (
+            <EmailRow key={e.id} email={e} />
+          ))}
+        </ul>
+      )}
+      <p className="mt-4 text-xs text-slate-500">
+        The application board is coming next.
+      </p>
+    </section>
+  );
+}
+
+const CATEGORY_LABELS: Record<string, string> = {
+  APPLICATION: "Application",
+  JOB_ALERT: "Job alert",
+  PERSON: "Person",
+  NOTIFICATION: "Notification",
+  ORDER: "Order",
+  CODE_SECURITY: "Code or security",
+  PROMOTION: "Promotion",
+  BOUNCE: "Not delivered",
+  OTHER: "Other",
+};
+
+// 5 = act today ... 1 = noise. Colour plus a text label, so it does not rely on colour alone.
+const PRIORITY_STYLES: Record<number, string> = {
+  5: "bg-red-500",
+  4: "bg-amber-500",
+  3: "bg-sky-500",
+  2: "bg-slate-400",
+  1: "bg-slate-300",
+};
+
+function EmailRow({ email }: { email: EmailItem }) {
+  const label = email.category ? (CATEGORY_LABELS[email.category] ?? email.category) : null;
+  return (
+    <li className="px-4 py-3">
+      <div className="flex items-baseline justify-between gap-4">
+        <span className="flex min-w-0 items-baseline gap-2">
+          {email.priority !== null && (
+            <span
+              className={`h-2 w-2 shrink-0 self-center rounded-full ${PRIORITY_STYLES[email.priority] ?? "bg-slate-300"}`}
+              title={`Priority ${email.priority} of 5${email.priorityReason ? `: ${email.priorityReason}` : ""}`}
+              aria-label={`Priority ${email.priority} of 5`}
+            />
+          )}
+          <span className="truncate font-medium">{email.fromName ?? email.fromEmail ?? "Unknown sender"}</span>
+        </span>
+        <time className="shrink-0 text-xs text-slate-500" dateTime={email.receivedAt}>
+          {new Date(email.receivedAt).toLocaleDateString()}
+        </time>
+      </div>
+      <p className="truncate text-sm">{email.subject || "(no subject)"}</p>
+      <p className="truncate text-sm text-slate-500">{email.summary ?? email.snippet}</p>
+      <div className="mt-1 flex flex-wrap gap-2 text-xs">
+        {label && <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700">{label}</span>}
+        {email.needsAction && <span className="rounded bg-red-50 px-1.5 py-0.5 text-red-700">Needs action</span>}
+        {!email.sorted && <span className="text-slate-400">Waiting to be sorted</span>}
+        {email.sorted && !label && <span className="text-slate-400">Not sorted automatically</span>}
+      </div>
+    </li>
+  );
 }

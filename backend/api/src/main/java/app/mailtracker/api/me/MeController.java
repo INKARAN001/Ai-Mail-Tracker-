@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.Instant;
 import java.time.LocalTime;
 import java.util.UUID;
 
@@ -20,7 +21,7 @@ import java.util.UUID;
 @RequestMapping("/api/v1/me")
 public class MeController {
 
-    public record AccountView(String emailAddress, String status, boolean hasRefreshToken) {}
+    public record AccountView(String emailAddress, String status, boolean hasRefreshToken, Instant lastSyncedAt) {}
 
     public record MeView(UUID id, String email, String name, LocalTime digestTime, String timezone,
                          boolean autoCleanEnabled, AccountView account) {}
@@ -47,6 +48,7 @@ public class MeController {
 
     /** The token itself never leaves the server; the browser only learns whether one exists. */
     private static AccountView toView(MailAccount a) {
-        return new AccountView(a.getEmailAddress(), a.getStatus().name(), a.getRefreshTokenEnc() != null);
+        return new AccountView(a.getEmailAddress(), a.getStatus().name(), a.getRefreshTokenEnc() != null,
+                a.getLastSyncedAt());
     }
 }

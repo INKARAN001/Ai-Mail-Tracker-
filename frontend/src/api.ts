@@ -37,9 +37,26 @@ export interface Me {
   digestTime: string;
   timezone: string;
   autoCleanEnabled: boolean;
-  account: { emailAddress: string; status: string; hasRefreshToken: boolean } | null;
+  account: { emailAddress: string; status: string; hasRefreshToken: boolean; lastSyncedAt: string | null } | null;
+}
+
+export interface EmailItem {
+  id: string;
+  fromEmail: string | null;
+  fromName: string | null;
+  subject: string | null;
+  snippet: string | null;
+  receivedAt: string;
+  category: string | null;
+  priority: number | null;
+  priorityReason: string | null;
+  needsAction: boolean;
+  summary: string | null;
+  /** False while the email waits for the AI; true once it was looked at (category may still be null). */
+  sorted: boolean;
 }
 
 export const getMe = () => api<Me>("/me");
+export const getEmails = () => api<EmailItem[]>("/emails");
 export const logout = () => api<void>("/auth/logout", { method: "POST" });
 export const SIGN_IN_URL = "/api/v1/auth/google/start";

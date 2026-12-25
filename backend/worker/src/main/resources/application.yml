@@ -26,3 +26,24 @@ management:
     health:
       probes:
         enabled: true
+
+mailtracker:
+  # Same key as the API: the worker decrypts the refresh tokens the API stored.
+  token-encryption-key: ${TOKEN_ENCRYPTION_KEY}
+  google:
+    client-id: ${GOOGLE_CLIENT_ID}
+    client-secret: ${GOOGLE_CLIENT_SECRET}
+    token-uri: https://oauth2.googleapis.com/token
+    gmail-api-url: https://gmail.googleapis.com/gmail/v1/users/me
+  sync:
+    enabled: ${SYNC_ENABLED:true}
+    interval: ${SYNC_INTERVAL:5m}
+    initial-days: 30
+    max-initial-messages: 500
+  ai:
+    enabled: ${AI_ENABLED:true}
+    # From the Claude Console (platform.claude.com). Blank: AI sorting is off, fixed rules still run.
+    api-key: ${ANTHROPIC_API_KEY:}
+    model: claude-haiku-5-5
+    batch-size: 100
+    max-input-chars: 2000
