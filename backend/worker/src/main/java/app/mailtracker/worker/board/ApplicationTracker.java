@@ -108,7 +108,8 @@ public class ApplicationTracker {
      *   <li>the same kind of deadline at about the same time is the same one mentioned again;</li>
      *   <li>on the same card, a different time for a deadline that was still to come when this
      *       email arrived means the date was moved: the deadline moves too, if this email is
-     *       newer than the one that set it (an old email found late never moves it back);</li>
+     *       newer than the one that set it (an old email found late never moves it back).
+     *       Two dates in one email are two deadlines: an email never moves its own;</li>
      *   <li>if the earlier date had already passed, this is a new round, so it is saved.</li>
      * </ul>
      */
@@ -129,6 +130,9 @@ public class ApplicationTracker {
                 return;
             }
             Optional<Deadline> moved = sameKind.stream()
+                    // A deadline this same email set is a separate one ("CV by Monday, transcript
+                    // by Friday"), never a date it moved: losing a deadline is worse than a repeat.
+                    .filter(d -> !email.getId().equals(d.getEmailId()))
                     .filter(d -> !d.isDone() && d.getDueAt().isAfter(email.getReceivedAt()))
                     .findFirst();
             if (moved.isPresent()) {
