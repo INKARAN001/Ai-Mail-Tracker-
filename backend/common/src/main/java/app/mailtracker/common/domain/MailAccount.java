@@ -38,6 +38,9 @@ public class MailAccount {
     @Column(name = "watch_expires_at")
     private Instant watchExpiresAt;
 
+    @Column(name = "last_synced_at")
+    private Instant lastSyncedAt;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Status status = Status.CONNECTED;
@@ -77,4 +80,5 @@ public class MailAccount {
     public Status getStatus() { return status; }
     public void setStatus(Status status) { this.status = status; this.updatedAt = Instant.now(); }
     public Instant getUpdatedAt() { return updatedAt; }
+    public Instant getLastSyncedAt() { return lastSyncedAt; }
 }

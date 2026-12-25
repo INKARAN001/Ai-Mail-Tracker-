@@ -2,7 +2,9 @@ package app.mailtracker.api.web;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
@@ -10,6 +12,7 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /** Every API error has the plan's shape: { "code", "message" }. */
 @RestControllerAdvice
@@ -30,6 +33,23 @@ public class ApiErrorHandler {
                 .map(f -> f.getField() + " " + f.getDefaultMessage())
                 .findFirst().orElse("Invalid request");
         return ResponseEntity.badRequest().body(new ApiError("VALIDATION_FAILED", message));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    ResponseEntity<ApiError> handle(HttpMessageNotReadableException e) {
+        return ResponseEntity.badRequest().body(new ApiError("INVALID_BODY", "The request body is not valid JSON"));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    ResponseEntity<ApiError> handle(MethodArgumentTypeMismatchException e) {
+        return ResponseEntity.badRequest().body(new ApiError("INVALID_PARAMETER", "Invalid value for " + e.getName()));
+    }
+
+    /** Two requests changed the same data at once, for example two cards renamed to one company. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ResponseEntity<ApiError> handle(DataIntegrityViolationException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ApiError("CONFLICT", "This change clashes with other data. Reload and try again."));
     }
 
     // A security error thrown inside a controller reaches this class before Spring Security's

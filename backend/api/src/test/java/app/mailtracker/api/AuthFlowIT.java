@@ -1,7 +1,9 @@
 package app.mailtracker.api;
 
 import app.mailtracker.api.auth.AccountLinkService;
+import app.mailtracker.common.domain.Email;
 import app.mailtracker.common.domain.MailAccount;
+import app.mailtracker.common.repo.EmailRepository;
 import app.mailtracker.common.repo.MailAccountRepository;
 import app.mailtracker.common.repo.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +17,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+
+import java.time.Instant;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -48,6 +53,7 @@ class AuthFlowIT {
     @Autowired AccountLinkService linker;
     @Autowired UserRepository users;
     @Autowired MailAccountRepository accounts;
+    @Autowired EmailRepository emails;
     @Autowired JdbcTemplate jdbc;
 
     @BeforeEach
@@ -59,6 +65,12 @@ class AuthFlowIT {
     @Test
     void apiRejectsAnonymousCallsWith401() throws Exception {
         mvc.perform(get("/api/v1/me")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void theDemoIsOffUnlessTurnedOn() throws Exception {
+        mvc.perform(get("/api/v1/auth/demo")).andExpect(jsonPath("$.enabled").value(false));
+        mvc.perform(post("/api/v1/auth/demo").with(csrf())).andExpect(status().isNotFound());
     }
 
     @Test
@@ -135,6 +147,24 @@ class AuthFlowIT {
                 .andExpect(jsonPath("$.account.hasRefreshToken").value(true))
                 .andExpect(content().string(not(containsString("secret-token"))))
                 .andExpect(content().string(not(containsString("v1:"))));
+    }
+
+    @Test
+    void emailsListsOnlyTheSignedInUsersMailNewestFirst() throws Exception {
+        UUID mine = accounts.findByUserId(linker.link("sub-3", "mine@example.com", "Mine", "rt-3").user().getId())
+                .orElseThrow().getId();
+        UUID theirs = accounts.findByUserId(linker.link("sub-4", "theirs@example.com", "Theirs", "rt-4").user().getId())
+                .orElseThrow().getId();
+        Instant t = Instant.parse("2026-12-20T10:00:00Z");
+        emails.save(new Email(mine, "a", "ta", "hr@acme.com", "Acme", "Older", "s", t));
+        emails.save(new Email(mine, "b", "tb", "hr@globex.com", "Globex", "Newer", "s", t.plusSeconds(60)));
+        emails.save(new Email(theirs, "c", "tc", "x@y.com", null, "Not yours", "s", t.plusSeconds(120)));
+
+        mvc.perform(get("/api/v1/emails").with(oidcLogin().idToken(tok -> tok.subject("sub-3"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].subject").value("Newer"))
+                .andExpect(jsonPath("$[1].subject").value("Older"));
     }
 
     @Test

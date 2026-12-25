@@ -26,3 +26,38 @@ management:
     health:
       probes:
         enabled: true
+
+mailtracker:
+  # Same key as the API: the worker decrypts the refresh tokens the API stored.
+  token-encryption-key: ${TOKEN_ENCRYPTION_KEY}
+  google:
+    client-id: ${GOOGLE_CLIENT_ID}
+    client-secret: ${GOOGLE_CLIENT_SECRET}
+    token-uri: https://oauth2.googleapis.com/token
+    gmail-api-url: https://gmail.googleapis.com/gmail/v1/users/me
+  # Linked from the daily digest email.
+  app-url: ${APP_URL:http://localhost:5173}
+  # Browser notifications. Make the keys once with: npx web-push generate-vapid-keys
+  # Blank keys: push is off. The subject is a contact for push services (https or mailto).
+  push:
+    public-key: ${VAPID_PUBLIC_KEY:}
+    private-key: ${VAPID_PRIVATE_KEY:}
+    subject: ${VAPID_SUBJECT:}
+  sync:
+    enabled: ${SYNC_ENABLED:true}
+    interval: ${SYNC_INTERVAL:5m}
+    # true in the Cloud Run job: one pass, then exit (Cloud Scheduler starts it on a timer).
+    run-once: ${SYNC_RUN_ONCE:false}
+    initial-days: 30
+    max-initial-messages: 500
+  ai:
+    enabled: ${AI_ENABLED:true}
+    # From the Claude Console (platform.claude.com). Blank: AI sorting is off, fixed rules still run.
+    api-key: ${ANTHROPIC_API_KEY:}
+    model: claude-haiku-5-5
+    batch-size: 100
+    max-input-chars: 2000
+  # The AI accuracy check (ai-testset/README.md): set EVAL_LABELS to run it once instead of syncing.
+  eval:
+    labels: ${EVAL_LABELS:}
+    account: ${EVAL_ACCOUNT:}

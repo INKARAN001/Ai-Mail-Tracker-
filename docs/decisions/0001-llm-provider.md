@@ -31,14 +31,17 @@ That comes to **about 6 US cents per user per month**. Even with the 10 correcti
 added to every prompt, it stays around 10 cents. 50 pilot students would cost about $5 a
 month. The plan's limit was "well under one dollar".
 
-## Settings to use (week 3)
+## Settings used
+
+Built in `backend/worker/src/main/java/app/mailtracker/worker/ai/ClaudeEmailClassifier.java`.
 
 - `model: "claude-haiku-5-5"`
 - `output_config.effort: "low"`. Sorting an email is a simple task, and lower effort is
   faster and cheaper. Raise it only if the AI test set shows it helps.
 - `output_config.format`: the JSON schema from the plan's "LLM output" section, with
   `category` restricted to our category list and `priority` to 1-5.
-- `max_tokens` around 1,024, since the reply is short.
+- `max_tokens` 2,048. The reply is short, but Haiku 5.5 thinks briefly before answering
+  and that thinking counts toward the limit.
 - Still validate every field in Java. Email text is untrusted, so the model's output is only data.
 - Handle `stop_reason: "refusal"`: Haiku 5.5 has no automatic fallback to another model.
   Treat a refusal like any other failure: leave the email unsorted at priority 3 so a
