@@ -35,6 +35,8 @@ mailtracker:
     client-secret: ${GOOGLE_CLIENT_SECRET}
     token-uri: https://oauth2.googleapis.com/token
     gmail-api-url: https://gmail.googleapis.com/gmail/v1/users/me
+  # Linked from the daily digest email.
+  app-url: ${APP_URL:http://localhost:5173}
   sync:
     enabled: ${SYNC_ENABLED:true}
     interval: ${SYNC_INTERVAL:5m}

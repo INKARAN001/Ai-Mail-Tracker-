@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
+import Attention from "./Attention";
 import { addCard, ApiError, getBoard, getCardHistory, updateCard, type Card, type Stage } from "./api";
 
 const COLUMNS: { stage: Stage; label: string; always: boolean }[] = [
@@ -47,6 +48,7 @@ export default function Board() {
           No applications yet. Cards appear here when application emails are sorted, or add one by hand.
         </p>
       )}
+      <Attention />
       <div className="mt-4 flex gap-4 overflow-x-auto pb-4">
         {columns.map((column) => {
           const inColumn = cards.filter((card) => card.stage === column.stage);

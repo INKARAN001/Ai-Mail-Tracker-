@@ -3,9 +3,12 @@ package app.mailtracker.worker.gmail;
 import app.mailtracker.worker.config.WorkerProperties;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -116,6 +119,23 @@ public class GmailClient {
                 .headers(auth(accessToken))
                 .retrieve()
                 .body(Message.class);
+    }
+
+    public record Inserted(String id) {}
+
+    /**
+     * Puts a message straight into the user's inbox, unread (messages.insert). Nothing is sent
+     * over email, so there are no delivery or spam checks; gmail.modify allows it.
+     */
+    public Inserted insert(String accessToken, String rfc822) {
+        String raw = Base64.getUrlEncoder().withoutPadding().encodeToString(rfc822.getBytes(StandardCharsets.UTF_8));
+        return http.post()
+                .uri("/messages?internalDateSource=dateHeader")
+                .headers(auth(accessToken))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("raw", raw, "labelIds", List.of("INBOX", "UNREAD")))
+                .retrieve()
+                .body(Inserted.class);
     }
 
     /**

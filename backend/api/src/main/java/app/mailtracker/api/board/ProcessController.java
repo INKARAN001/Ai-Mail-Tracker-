@@ -14,6 +14,8 @@ import app.mailtracker.common.repo.EmailRepository;
 import app.mailtracker.common.repo.ProcessEventRepository;
 import app.mailtracker.common.repo.TrackedProcessRepository;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
@@ -30,6 +32,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -49,8 +52,12 @@ public class ProcessController {
     public record CreateRequest(@NotBlank @Size(max = 200) String company, @Size(max = 200) String role,
                                 String stage) {}
 
-    /** Every field is optional: only the ones sent change. An empty role clears it. */
-    public record UpdateRequest(@Size(max = 200) String company, @Size(max = 200) String role, String stage) {}
+    /**
+     * Every field is optional: only the ones sent change. An empty role clears it.
+     * {@code snoozeDays} hides the card's follow-up and bounce reminders for that many days; 0 ends a snooze.
+     */
+    public record UpdateRequest(@Size(max = 200) String company, @Size(max = 200) String role, String stage,
+                                @Min(0) @Max(90) Integer snoozeDays) {}
 
     public record EventView(Stage fromStage, Stage toStage, ProcessEvent.Actor createdBy, Instant at, UUID emailId) {}
 
@@ -145,6 +152,9 @@ public class ProcessController {
                 card.moveTo(to);
                 card.noteActivity(now);
             }
+        }
+        if (body.snoozeDays() != null) {
+            card.snoozeUntil(body.snoozeDays() == 0 ? null : now.plus(Duration.ofDays(body.snoozeDays())));
         }
         long emailCount = emails.countByProcessIds(List.of(card.getId())).stream()
                 .mapToLong(EmailRepository.CardEmailCount::getEmails).sum();

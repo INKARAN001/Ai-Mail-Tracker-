@@ -32,6 +32,14 @@ class FixedRulesTest {
     }
 
     @Test
+    void ourOwnDailyDigestIsNeverSentToTheAi() {
+        Classification c = FixedRules.match("digest@mailtracker.invalid", "Ai Mail Tracker: 2 things need your attention today")
+                .orElseThrow();
+        assertThat(c.category()).isEqualTo(Category.NOTIFICATION);
+        assertThat(c.application()).isNull();
+    }
+
+    @Test
     void everythingElseGoesToTheAi() {
         assertThat(FixedRules.match("careers@acme.com", "Your application to Acme")).isEmpty();
         assertThat(FixedRules.match("hr@acme.com", "Your coding challenge")).isEmpty();

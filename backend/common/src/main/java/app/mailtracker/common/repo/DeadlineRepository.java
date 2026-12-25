@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface DeadlineRepository extends JpaRepository<Deadline, UUID> {
@@ -12,4 +13,8 @@ public interface DeadlineRepository extends JpaRepository<Deadline, UUID> {
     List<Deadline> findByUserIdAndDoneFalseAndDueAtAfterOrderByDueAtAsc(UUID userId, Instant after);
 
     List<Deadline> findByProcessIdOrderByDueAtAsc(UUID processId);
+
+    List<Deadline> findByUserIdAndDoneFalseAndDueAtBetweenOrderByDueAtAsc(UUID userId, Instant from, Instant to);
+
+    Optional<Deadline> findByIdAndUserId(UUID id, UUID userId);
 }

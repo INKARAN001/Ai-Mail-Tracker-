@@ -34,7 +34,7 @@ final class DemoData {
             new SampleEmail("northwind-applied", "careers@northwind.example", "Northwind Labs Careers",
                     "Thanks for applying: Software Engineer Intern",
                     "We have received your application and will review it shortly.",
-                    days(12, 3), "APPLICATION", 3, "Application received; nothing to do yet.", false,
+                    days(16, 3), "APPLICATION", 3, "Application received; nothing to do yet.", false,
                     "Northwind Labs confirmed your Software Engineer Intern application."),
             new SampleEmail("bluefin-applied", "jobs@bluefin.example", "Bluefin Analytics",
                     "Application received: Data Analyst Trainee",

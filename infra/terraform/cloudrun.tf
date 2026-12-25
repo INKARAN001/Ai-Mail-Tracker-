@@ -139,6 +139,7 @@ resource "google_cloud_run_v2_job" "sync" {
         dynamic "env" {
           for_each = merge(local.backend_env, {
             SYNC_RUN_ONCE                    = "true"
+            APP_URL                          = google_cloud_run_v2_service.web.uri
             SPRING_MAIN_WEB_APPLICATION_TYPE = "none"
             AI_ENABLED                       = tostring(var.ai_enabled)
           })

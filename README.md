@@ -27,7 +27,8 @@ This is a student project being built in stages. What works today and what is st
 | Application board (Applied, Assessment, Interview, Offer, Rejected), filled from sorted emails; cards can also be added and moved by hand | Built and tested; cards from emails need the first real run |
 | "Try the demo": a sample inbox of made-up emails, no Google account needed | Built and tested |
 | Live site on Google Cloud Run with a Neon database ([how to deploy](docs/deploy.md)) | Set up in Terraform and a Deploy workflow; not deployed yet |
-| Reminders | Planned |
+| Reminders: a daily digest in your own Gmail inbox, and a "Needs attention" panel (deadlines in the next two days, bounced applications, no reply for 14 days), with snooze and done buttons and digest settings | Built and tested; the first real digest still to do |
+| Browser push notifications | Planned |
 
 The description above is the goal, not what the app does yet.
 
@@ -87,6 +88,7 @@ cd frontend && npm run lint && npm run build
 
 ## Security notes
 
+- The daily digest is placed straight into your inbox with Gmail's `messages.insert`, so it is never sent over email. It comes from `digest@mailtracker.invalid`, a reserved address no one can send from, and the worker sorts it with a fixed rule instead of the AI.
 - Email bodies are downloaded only to sort them and are never stored. The AI reads sender,
   subject and the first 2,000 characters of cleaned text; only its summary and fields are kept.
 - Gmail refresh tokens are encrypted (AES-256-GCM) before they are stored, never logged

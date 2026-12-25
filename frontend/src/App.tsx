@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import Board from "./Board";
+import Settings from "./Settings";
 import {
   ApiError,
   getDemoAvailability,
@@ -79,7 +80,7 @@ function Home({ me }: { me: Me }) {
     mutationFn: logout,
     onSuccess: () => qc.resetQueries({ queryKey: ["me"] }),
   });
-  const [tab, setTab] = useState<"board" | "inbox">("board");
+  const [tab, setTab] = useState<"board" | "inbox" | "settings">("board");
   const account = me.account;
   const connected = account?.status === "CONNECTED" && account.hasRefreshToken;
 
@@ -131,7 +132,7 @@ function Home({ me }: { me: Me }) {
       </section>
 
       <nav className="mt-6 flex gap-1 border-b border-slate-200" aria-label="Views">
-        {(["board", "inbox"] as const).map((t) => (
+        {(["board", "inbox", "settings"] as const).map((t) => (
           <button
             key={t}
             type="button"
@@ -141,12 +142,14 @@ function Home({ me }: { me: Me }) {
               tab === t ? "border-slate-900 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
-            {t === "board" ? "Applications" : "Inbox"}
+            {{ board: "Applications", inbox: "Inbox", settings: "Settings" }[t]}
           </button>
         ))}
       </nav>
 
-      {tab === "board" ? <Board /> : connected || me.demo ? <Inbox lastSyncedAt={account?.lastSyncedAt ?? null} /> : null}
+      {tab === "board" && <Board />}
+      {tab === "inbox" && (connected || me.demo) && <Inbox lastSyncedAt={account?.lastSyncedAt ?? null} />}
+      {tab === "settings" && <Settings me={me} />}
     </div>
   );
 }

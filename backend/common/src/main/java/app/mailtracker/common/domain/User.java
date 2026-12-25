@@ -34,6 +34,10 @@ public class User {
     @Column(name = "auto_clean_enabled", nullable = false)
     private boolean autoCleanEnabled = false;
 
+    /** Daily digest in the user's Gmail inbox, at digest_time in their timezone. */
+    @Column(name = "digest_enabled", nullable = false)
+    private boolean digestEnabled = true;
+
     /** A "Try the demo" visitor: sample data only, no Gmail, deleted after a day. */
     @Column(nullable = false)
     private boolean demo = false;
@@ -61,6 +65,8 @@ public class User {
 
     public UUID getId() { return id; }
     public boolean isDemo() { return demo; }
+    public boolean isDigestEnabled() { return digestEnabled; }
+    public void setDigestEnabled(boolean digestEnabled) { this.digestEnabled = digestEnabled; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
     public String getName() { return name; }

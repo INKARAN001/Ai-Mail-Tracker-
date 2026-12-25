@@ -55,6 +55,8 @@ public class Deadline {
         this.kind = kind;
     }
 
+    public void markDone() { this.done = true; }
+
     public UUID getId() { return id; }
     public UUID getUserId() { return userId; }
     public UUID getEmailId() { return emailId; }

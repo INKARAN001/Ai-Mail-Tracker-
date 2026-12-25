@@ -1,6 +1,7 @@
 package app.mailtracker.worker.ai;
 
 import app.mailtracker.worker.ai.Classification.Category;
+import app.mailtracker.worker.reminders.DigestMessage;
 
 import java.util.List;
 import java.util.Locale;
@@ -23,6 +24,10 @@ public final class FixedRules {
         String localPart = from.contains("@") ? from.substring(0, from.indexOf('@')) : from;
         String subj = subject == null ? "" : subject.toLowerCase(Locale.ROOT);
 
+        if (from.equals(DigestMessage.FROM_ADDRESS)) {
+            return Optional.of(rule(Category.NOTIFICATION, 2, "Your daily digest from Ai Mail Tracker", false,
+                    "Daily digest: what needs your attention"));
+        }
         if (localPart.startsWith("mailer-daemon") || localPart.equals("postmaster")) {
             return Optional.of(rule(Category.BOUNCE, 5, "An email you sent was not delivered", true,
                     "Delivery failed" + (subject == null || subject.isBlank() ? "" : ": " + subject)));

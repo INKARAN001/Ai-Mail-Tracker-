@@ -37,6 +37,8 @@ export interface Me {
   digestTime: string;
   timezone: string;
   autoCleanEnabled: boolean;
+  /** Daily digest in the Gmail inbox, at digestTime ("HH:mm:ss") in timezone. */
+  digestEnabled: boolean;
   /** A "Try the demo" visitor: sample emails, no Gmail. */
   demo: boolean;
   account: { emailAddress: string; status: string; hasRefreshToken: boolean; lastSyncedAt: string | null } | null;
@@ -110,6 +112,28 @@ const json = (body: unknown): RequestInit => ({
 export const getBoard = () => api<Card[]>("/processes?type=APPLICATION");
 export const addCard = (body: { company: string; role?: string }) =>
   api<Card>("/processes", { method: "POST", ...json(body) });
-export const updateCard = (id: string, body: { stage?: Stage; company?: string; role?: string }) =>
+export const updateCard = (
+  id: string,
+  body: { stage?: Stage; company?: string; role?: string; snoozeDays?: number },
+) =>
   api<Card>(`/processes/${id}`, { method: "PATCH", ...json(body) });
 export const getCardHistory = (id: string) => api<CardHistory>(`/processes/${id}/events`);
+
+// Reminders
+
+export interface AttentionItem {
+  kind: "DEADLINE" | "BOUNCE" | "FOLLOW_UP";
+  processId: string | null;
+  deadlineId: string | null;
+  company: string | null;
+  role: string | null;
+  title: string;
+  /** When the deadline is due, or when the card last had news. */
+  at: string | null;
+}
+
+export const getAttention = () => api<AttentionItem[]>("/attention");
+export const markDeadlineDone = (id: string) =>
+  api<void>(`/deadlines/${id}`, { method: "PATCH", ...json({ done: true }) });
+export const updateSettings = (body: { digestEnabled?: boolean; digestTime?: string; timezone?: string }) =>
+  api<Me>("/me/settings", { method: "PATCH", ...json(body) });

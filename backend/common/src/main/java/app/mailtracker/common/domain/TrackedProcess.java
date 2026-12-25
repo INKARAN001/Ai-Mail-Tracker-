@@ -103,6 +103,8 @@ public class TrackedProcess {
     public void setCompanyDomain(String companyDomain) { this.companyDomain = companyDomain; }
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
+    /** Hides this card's follow-up and bounce reminders until then. */
+    public void snoozeUntil(Instant until) { this.nextFollowUpAt = until; }
     public Stage getStage() { return stage; }
     public String getSource() { return source; }
     public Instant getAppliedAt() { return appliedAt; }
