@@ -45,6 +45,25 @@ If nothing matches, the email starts a new card.
 You can move any card by hand, and add cards for applications that never sent an email.
 Every move goes into the card's history, with the email that caused it, or "by you".
 
+## Deadlines on a card
+
+The AI reads dates (tests, interviews, forms) from each email. Plain code then decides
+whether a date is new, the same one again, or a moved one. The rule of thumb: **a missed
+deadline is worse than a repeated reminder**, so when in doubt the app keeps both dates.
+
+- **The same date again** (same kind, within 5 minutes), say in a reminder email, isn't
+  saved twice.
+- **A moved date**: a reply in the same Gmail conversation gives a new time for a test or
+  interview that hadn't happened yet. The existing deadline moves. Only a newer email can
+  move it, so an old email found late never moves it back.
+- **Separate deadlines** are kept side by side:
+  - two dates in one email ("CV by Monday, transcript by Friday");
+  - a date from a new conversation, such as a second interview;
+  - a new date after the earlier one has passed, a new round.
+
+The cost of being careful: a reschedule sent as a brand-new email, rather than a reply,
+shows both dates. You can mark the old one Done.
+
 ## Known limits
 
 - **One card per company.** Two roles at the same company share a card. Splitting cards by

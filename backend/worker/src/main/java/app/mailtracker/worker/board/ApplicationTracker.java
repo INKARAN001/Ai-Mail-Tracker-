@@ -106,10 +106,11 @@ public class ApplicationTracker {
      * Saves a date an email names, unless the board already has it:
      * <ul>
      *   <li>the same kind of deadline at about the same time is the same one mentioned again;</li>
-     *   <li>on the same card, a different time for a deadline that was still to come when this
-     *       email arrived means the date was moved: the deadline moves too, if this email is
-     *       newer than the one that set it (an old email found late never moves it back).
-     *       Two dates in one email are two deadlines: an email never moves its own;</li>
+     *   <li>on the same card, a different time in the same Gmail conversation, for a deadline
+     *       that was still to come when this email arrived, means the date was moved: the
+     *       deadline moves too, if this email is newer than the one that set it (an old email
+     *       found late never moves it back). Two dates in one email, or a date from another
+     *       conversation, are separate deadlines;</li>
      *   <li>if the earlier date had already passed, this is a new round, so it is saved.</li>
      * </ul>
      */
@@ -129,20 +130,24 @@ public class ApplicationTracker {
             if (sameKind.stream().anyMatch(d -> Duration.between(d.getDueAt(), due).abs().compareTo(SAME_TIME) <= 0)) {
                 return;
             }
-            Optional<Deadline> moved = sameKind.stream()
-                    // A deadline this same email set is a separate one ("CV by Monday, transcript
-                    // by Friday"), never a date it moved: losing a deadline is worse than a repeat.
-                    .filter(d -> !email.getId().equals(d.getEmailId()))
-                    .filter(d -> !d.isDone() && d.getDueAt().isAfter(email.getReceivedAt()))
-                    .findFirst();
-            if (moved.isPresent()) {
-                Deadline d = moved.get();
-                Instant setBy = d.getEmailId() == null ? Instant.MIN
-                        : emails.findById(d.getEmailId()).map(Email::getReceivedAt).orElse(Instant.MIN);
-                if (!email.getReceivedAt().isBefore(setBy)) {
+            // Losing a deadline is worse than a repeated reminder, so a date only counts as moved
+            // when a reply in the same Gmail conversation gives a new one. A deadline this same
+            // email set ("CV by Monday, transcript by Friday") or one from another conversation
+            // (a second interview) is a separate deadline.
+            for (Deadline d : sameKind) {
+                if (d.isDone() || !d.getDueAt().isAfter(email.getReceivedAt())
+                        || d.getEmailId() == null || email.getId().equals(d.getEmailId())) {
+                    continue;
+                }
+                Optional<Email> setBy = emails.findById(d.getEmailId());
+                if (setBy.isEmpty() || email.getGmailThreadId() == null
+                        || !email.getGmailThreadId().equals(setBy.get().getGmailThreadId())) {
+                    continue;
+                }
+                if (!email.getReceivedAt().isBefore(setBy.get().getReceivedAt())) {
                     d.reschedule(found.title(), due, email.getId());
                 }
-                return;
+                return; // moved, or an older email in the conversation found late: keep the newer date
             }
         }
         deadlines.save(new Deadline(account.getUserId(), email.getId(), cardId, found.title(), due, kind));
