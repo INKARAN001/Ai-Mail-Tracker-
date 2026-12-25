@@ -57,6 +57,13 @@ public class Deadline {
 
     public void markDone() { this.done = true; }
 
+    /** The date was moved: a newer email named a new time for the same test or interview. */
+    public void reschedule(String title, Instant dueAt, UUID emailId) {
+        this.title = title;
+        this.dueAt = dueAt;
+        this.emailId = emailId;
+    }
+
     public UUID getId() { return id; }
     public UUID getUserId() { return userId; }
     public UUID getEmailId() { return emailId; }

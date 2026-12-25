@@ -128,6 +128,79 @@ class ApplicationTrackerIT {
         assertThat(after.getTrackedAt()).isNotNull();
     }
 
+    static String interviewAt(String dueAt) {
+        return "[{\"title\":\"Interview\",\"due_at\":\"" + dueAt + "\",\"kind\":\"INTERVIEW\"}]";
+    }
+
+    List<Deadline> cardDeadlines() {
+        return deadlines.findByProcessIdOrderByDueAtAsc(onlyCard().getId());
+    }
+
+    @Test
+    void theSameInterviewInTwoEmailsIsSavedOnce() {
+        sorted("m1", "t1", "hr@acme.com", T, application("Acme", "INTERVIEW", interviewAt("2026-12-10T10:00:00Z")));
+        // A reminder the day before, a couple of minutes off.
+        sorted("m2", "t2", "hr@acme.com", T.plusSeconds(86400 * 8), application("Acme", "INTERVIEW",
+                interviewAt("2026-12-10T10:02:00Z")));
+
+        tracker.trackPending(account);
+
+        assertThat(cardDeadlines()).singleElement()
+                .satisfies(d -> assertThat(d.getDueAt()).isEqualTo(Instant.parse("2026-12-10T10:00:00Z")));
+    }
+
+    @Test
+    void aMovedInterviewMovesTheDeadlineInsteadOfAddingOne() {
+        sorted("m1", "t1", "hr@acme.com", T, application("Acme", "INTERVIEW", interviewAt("2026-12-10T10:00:00Z")));
+        Email moved = sorted("m2", "t1", "hr@acme.com", T.plusSeconds(86400 * 3), application("Acme", "INTERVIEW",
+                interviewAt("2026-12-12T14:00:00Z")));
+
+        tracker.trackPending(account);
+
+        assertThat(cardDeadlines()).singleElement().satisfies(d -> {
+            assertThat(d.getDueAt()).isEqualTo(Instant.parse("2026-12-12T14:00:00Z"));
+            assertThat(d.getEmailId()).isEqualTo(moved.getId());
+        });
+    }
+
+    @Test
+    void anOldEmailFoundLaterDoesNotMoveTheDateBack() {
+        sorted("m2", "t1", "hr@acme.com", T.plusSeconds(86400 * 3), application("Acme", "INTERVIEW",
+                interviewAt("2026-12-12T14:00:00Z")));
+        tracker.trackPending(account);
+        // The first invitation, with the old date, turns up only now.
+        sorted("m1", "t1", "hr@acme.com", T, application("Acme", "INTERVIEW", interviewAt("2026-12-10T10:00:00Z")));
+        tracker.trackPending(account);
+
+        assertThat(cardDeadlines()).singleElement()
+                .satisfies(d -> assertThat(d.getDueAt()).isEqualTo(Instant.parse("2026-12-12T14:00:00Z")));
+    }
+
+    @Test
+    void aSecondRoundAfterTheFirstHasHappenedIsANewDeadline() {
+        sorted("m1", "t1", "hr@acme.com", T, application("Acme", "INTERVIEW", interviewAt("2026-12-03T10:00:00Z")));
+        sorted("m2", "t2", "hr@acme.com", T.plusSeconds(86400 * 5), application("Acme", "INTERVIEW",
+                interviewAt("2026-12-09T10:00:00Z")));
+
+        tracker.trackPending(account);
+
+        assertThat(cardDeadlines()).extracting(Deadline::getDueAt)
+                .containsExactly(Instant.parse("2026-12-03T10:00:00Z"), Instant.parse("2026-12-09T10:00:00Z"));
+    }
+
+    @Test
+    void aDeadlineOffTheBoardMentionedTwiceIsSavedOnce() {
+        String exam = "{\"source\":\"AI\",\"category\":\"PERSON\",\"priority\":4,\"priority_reason\":\"r\","
+                + "\"needs_action\":true,\"from_real_person\":true,\"summary\":\"s\",\"application\":null,"
+                + "\"deadlines\":[{\"title\":\"Final exam\",\"due_at\":\"2026-12-15T04:00:00Z\",\"kind\":\"TEST\"}]}";
+        sorted("m1", "t1", "registrar@uni.example", T, exam);
+        sorted("m2", "t2", "registrar@uni.example", T.plusSeconds(86400), exam);
+
+        tracker.trackPending(account);
+
+        assertThat(deadlines.findAll()).singleElement().satisfies(d -> assertThat(d.getProcessId()).isNull());
+    }
+
     @Test
     void newerEmailsMoveTheCardAndOlderOnesFoundLaterDoNot() {
         sorted("m1", "t1", "careers@acme.lk", T, application("Acme", "APPLIED", "[]"));

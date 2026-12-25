@@ -22,6 +22,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -41,6 +42,8 @@ public class ApplicationTracker {
     private static final Logger log = LoggerFactory.getLogger(ApplicationTracker.class);
 
     static final int BATCH_SIZE = 500;
+    /** Two mentions of a deadline this close together are the same deadline. */
+    static final Duration SAME_TIME = Duration.ofMinutes(5);
 
     private final EmailRepository emails;
     private final TrackedProcessRepository cards;
@@ -94,10 +97,51 @@ public class ApplicationTracker {
         }
 
         UUID cardId = card == null ? null : card.getId();
-        result.ifPresent(c -> c.deadlines().forEach(d -> deadlines.save(new Deadline(account.getUserId(),
-                email.getId(), cardId, d.title(), d.dueAt().toInstant(), Deadline.Kind.valueOf(d.kind().name())))));
+        result.ifPresent(c -> c.deadlines().forEach(d -> saveDeadline(account, email, cardId, d)));
         emails.markTracked(email.getId(), cardId, Instant.now(clock));
         return cardId;
+    }
+
+    /**
+     * Saves a date an email names, unless the board already has it:
+     * <ul>
+     *   <li>the same kind of deadline at about the same time is the same one mentioned again;</li>
+     *   <li>on the same card, a different time for a deadline that was still to come when this
+     *       email arrived means the date was moved: the deadline moves too, if this email is
+     *       newer than the one that set it (an old email found late never moves it back);</li>
+     *   <li>if the earlier date had already passed, this is a new round, so it is saved.</li>
+     * </ul>
+     */
+    private void saveDeadline(MailAccount account, Email email, UUID cardId, Classification.Deadline found) {
+        Instant due = found.dueAt().toInstant();
+        Deadline.Kind kind = Deadline.Kind.valueOf(found.kind().name());
+
+        if (cardId == null) {
+            if (!deadlines.findByUserIdAndProcessIdIsNullAndKindAndDueAtBetween(
+                    account.getUserId(), kind, due.minus(SAME_TIME), due.plus(SAME_TIME)).isEmpty()) {
+                return;
+            }
+        } else {
+            List<Deadline> sameKind = deadlines.findByProcessIdOrderByDueAtAsc(cardId).stream()
+                    .filter(d -> d.getKind() == kind)
+                    .toList();
+            if (sameKind.stream().anyMatch(d -> Duration.between(d.getDueAt(), due).abs().compareTo(SAME_TIME) <= 0)) {
+                return;
+            }
+            Optional<Deadline> moved = sameKind.stream()
+                    .filter(d -> !d.isDone() && d.getDueAt().isAfter(email.getReceivedAt()))
+                    .findFirst();
+            if (moved.isPresent()) {
+                Deadline d = moved.get();
+                Instant setBy = d.getEmailId() == null ? Instant.MIN
+                        : emails.findById(d.getEmailId()).map(Email::getReceivedAt).orElse(Instant.MIN);
+                if (!email.getReceivedAt().isBefore(setBy)) {
+                    d.reschedule(found.title(), due, email.getId());
+                }
+                return;
+            }
+        }
+        deadlines.save(new Deadline(account.getUserId(), email.getId(), cardId, found.title(), due, kind));
     }
 
     /**

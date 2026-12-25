@@ -17,4 +17,8 @@ public interface DeadlineRepository extends JpaRepository<Deadline, UUID> {
     List<Deadline> findByUserIdAndDoneFalseAndDueAtBetweenOrderByDueAtAsc(UUID userId, Instant from, Instant to);
 
     Optional<Deadline> findByIdAndUserId(UUID id, UUID userId);
+
+    /** Deadlines not on any card (for example a university test), to spot the same one twice. */
+    List<Deadline> findByUserIdAndProcessIdIsNullAndKindAndDueAtBetween(UUID userId, Deadline.Kind kind,
+                                                                       Instant from, Instant to);
 }
