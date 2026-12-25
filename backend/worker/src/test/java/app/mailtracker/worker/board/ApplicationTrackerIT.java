@@ -164,6 +164,19 @@ class ApplicationTrackerIT {
     }
 
     @Test
+    void anotherUpcomingInterviewFromANewConversationIsKeptAlongsideTheFirst() {
+        sorted("m1", "t1", "hr@acme.com", T, application("Acme", "INTERVIEW", interviewAt("2026-12-10T10:00:00Z")));
+        // A new email, not a reply: a second interview, not the first one moved.
+        sorted("m2", "t2", "hr@acme.com", T.plusSeconds(86400 * 3), application("Acme", "INTERVIEW",
+                interviewAt("2026-12-12T14:00:00Z")));
+
+        tracker.trackPending(account);
+
+        assertThat(cardDeadlines()).extracting(Deadline::getDueAt)
+                .containsExactly(Instant.parse("2026-12-10T10:00:00Z"), Instant.parse("2026-12-12T14:00:00Z"));
+    }
+
+    @Test
     void aMovedInterviewMovesTheDeadlineInsteadOfAddingOne() {
         sorted("m1", "t1", "hr@acme.com", T, application("Acme", "INTERVIEW", interviewAt("2026-12-10T10:00:00Z")));
         Email moved = sorted("m2", "t1", "hr@acme.com", T.plusSeconds(86400 * 3), application("Acme", "INTERVIEW",
