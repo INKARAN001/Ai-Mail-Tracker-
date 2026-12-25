@@ -49,6 +49,10 @@ mailtracker:
   token-encryption-key: ${TOKEN_ENCRYPTION_KEY}
   # Where the browser lands after sign-in. "/" works when the frontend proxies /api.
   frontend-url: ${FRONTEND_URL:/}
+  # The built React app, served by the API itself (the free Render setup: one service).
+  # Blank (local and Cloud Run): nginx serves the app instead.
+  web:
+    static-dir: ${WEB_STATIC_DIR:}
   # Browser notifications: the public half of the VAPID key pair the worker signs with.
   push:
     public-key: ${VAPID_PUBLIC_KEY:}

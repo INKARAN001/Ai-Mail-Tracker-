@@ -1,5 +1,6 @@
 package app.mailtracker.api;
 
+import app.mailtracker.common.domain.User;
 import app.mailtracker.common.repo.DeadlineRepository;
 import app.mailtracker.common.repo.EmailRepository;
 import app.mailtracker.common.repo.MailAccountRepository;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
@@ -22,6 +24,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.time.Instant;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
@@ -54,6 +57,7 @@ class DemoApiIT {
     @Autowired TrackedProcessRepository cards;
     @Autowired ProcessEventRepository events;
     @Autowired DeadlineRepository deadlines;
+    @Autowired JdbcTemplate jdbc;
 
     @BeforeEach
     void setUp() {
@@ -118,6 +122,22 @@ class DemoApiIT {
         assertThat(users.findAll()).hasSize(2).allMatch(u -> u.isDemo());
         assertThat(cards.findAll()).hasSize(12);
         mvc.perform(first.as(get("/api/v1/processes?type=APPLICATION"))).andExpect(jsonPath("$.length()").value(6));
+    }
+
+    @Test
+    void startingADemoDeletesDemosOlderThanADay() throws Exception {
+        startDemo();
+        startDemo();
+        // The first visitor came two days ago; the second an hour ago.
+        List<User> before = users.findAll();
+        jdbc.update("update users set created_at = now() - interval '2 days' where id = ?", before.get(0).getId());
+        jdbc.update("update users set created_at = now() - interval '1 hour' where id = ?", before.get(1).getId());
+
+        startDemo();
+
+        assertThat(users.findAll()).hasSize(2).extracting(User::getId)
+                .doesNotContain(before.get(0).getId()).contains(before.get(1).getId());
+        assertThat(cards.findAll()).hasSize(12); // the old visitor's sample board went with them
     }
 
     @Test

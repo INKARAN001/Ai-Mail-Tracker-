@@ -26,7 +26,8 @@ This is a student project being built in stages. What works today and what is st
 | AI sorting: fixed rules, then Claude Haiku 5.5 for category, priority, company, stage and deadlines | Built and tested; needs an `ANTHROPIC_API_KEY` to run (rules work without one) |
 | Application board (Applied, Assessment, Interview, Offer, Rejected), filled from sorted emails; cards can also be added and moved by hand | Built and tested; cards from emails need the first real run |
 | "Try the demo": a sample inbox of made-up emails, no Google account needed | Built and tested |
-| Live site on Google Cloud Run with a Neon database ([how to deploy](docs/deploy.md)) | Set up in Terraform and a Deploy workflow; not deployed yet |
+| Live site, free: Render (one service for the API and web app) with a Neon database, no payment card needed ([how to deploy](docs/deploy-render.md)) | Set up and tested locally under the free plan's limits; not deployed yet |
+| Live site on Google Cloud Run, for when billing is available ([how to deploy](docs/deploy.md)) | Set up in Terraform and a Deploy workflow; not deployed |
 | Reminders: a daily digest in your own Gmail inbox, and a "Needs attention" panel (deadlines in the next two days, bounced applications, no reply for 14 days), with snooze and done buttons and digest settings | Built and tested; the first real digest still to do |
 | Browser notifications for the same reminders (once per item, never between 21:00 and 08:00), turned on per browser in Settings | Built and tested; needs VAPID keys, and not yet tried in a real browser |
 | AI accuracy check: scores the sorting against 50 hand-labelled emails, next to the plan's targets ([how to run it](ai-testset/README.md#measuring-accuracy)) | Built and tested; no real score yet, as it needs the API key |

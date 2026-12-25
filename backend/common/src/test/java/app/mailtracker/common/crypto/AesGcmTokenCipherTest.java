@@ -28,6 +28,20 @@ class AesGcmTokenCipherTest {
     }
 
     @Test
+    void acceptsTheSameKeyInStandardOrUrlSafeBase64() {
+        byte[] raw = new byte[32];
+        java.util.Arrays.fill(raw, (byte) 0xFB); // encodes with + and / in standard base64
+        String standard = Base64.getEncoder().encodeToString(raw);
+        String urlSafe = Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
+        assertThat(standard).contains("+").contains("/");
+        assertThat(urlSafe).contains("-").contains("_");
+
+        String sealed = new AesGcmTokenCipher(standard).encrypt("secret");
+
+        assertThat(new AesGcmTokenCipher(urlSafe).decrypt(sealed)).isEqualTo("secret");
+    }
+
+    @Test
     void usesAFreshNonceEachTime() {
         var cipher = new AesGcmTokenCipher(randomKey());
         assertThat(cipher.encrypt("same")).isNotEqualTo(cipher.encrypt("same"));

@@ -5,6 +5,8 @@ import app.mailtracker.common.domain.User;
 import app.mailtracker.common.repo.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -38,7 +40,9 @@ import java.util.Map;
 @RequestMapping("/api/v1/auth/demo")
 public class DemoController {
 
-    /** The worker deletes demo users after this long; sessions die with them. */
+    private static final Logger log = LoggerFactory.getLogger(DemoController.class);
+
+    /** Demo users are deleted after this long (here and by the worker); sessions die with them. */
     static final Duration LIFETIME = Duration.ofDays(1);
 
     private final DemoSeeder seeder;
@@ -72,6 +76,7 @@ public class DemoController {
             throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "The demo is not available here");
         }
         Instant now = clock.instant();
+        deleteExpiredDemos(now);
         // A cap on new demo users keeps a script from filling the database.
         if (users.countByDemoTrueAndCreatedAtAfter(now.minus(Duration.ofHours(1))) >= maxPerHour) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "DEMO_BUSY",
@@ -92,5 +97,21 @@ public class DemoController {
         holder.setContext(context);
         contexts.saveContext(context, request, response);
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * Deletes day-old demo users and, through the database, their sample data. The worker does
+     * this too, but the free hosting runs no worker, so each new demo also tidies up.
+     */
+    private void deleteExpiredDemos(Instant now) {
+        try {
+            int deleted = users.deleteDemoUsersCreatedBefore(now.minus(LIFETIME));
+            if (deleted > 0) {
+                log.info("Deleted {} expired demo users", deleted);
+            }
+        } catch (RuntimeException e) {
+            // Tidying up must never stop a visitor from trying the demo.
+            log.warn("Demo cleanup failed: {}: {}", e.getClass().getSimpleName(), e.getMessage());
+        }
     }
 }

@@ -28,7 +28,11 @@ public final class AesGcmTokenCipher implements TokenCipher {
         if (base64Key == null || base64Key.isBlank()) {
             throw new IllegalArgumentException("TOKEN_ENCRYPTION_KEY is not set");
         }
-        byte[] raw = Base64.getDecoder().decode(base64Key.trim());
+        String text = base64Key.trim();
+        // openssl writes standard base64; some hosts generate the URL-safe form (- and _).
+        byte[] raw = text.indexOf('-') >= 0 || text.indexOf('_') >= 0
+                ? Base64.getUrlDecoder().decode(text)
+                : Base64.getDecoder().decode(text);
         if (raw.length != 32) {
             throw new IllegalArgumentException("TOKEN_ENCRYPTION_KEY must decode to 32 bytes, got " + raw.length);
         }
