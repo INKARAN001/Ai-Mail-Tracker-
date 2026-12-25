@@ -5,6 +5,7 @@ import app.mailtracker.common.repo.MailAccountRepository;
 import app.mailtracker.common.repo.UserRepository;
 import app.mailtracker.worker.ai.ClassificationService;
 import app.mailtracker.worker.board.ApplicationTracker;
+import app.mailtracker.worker.push.PushService;
 import app.mailtracker.worker.reminders.DigestService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,16 +35,19 @@ public class SyncScheduler {
     private final ClassificationService sorting;
     private final ApplicationTracker board;
     private final DigestService digest;
+    private final PushService push;
     private final UserRepository users;
     private final Clock clock;
 
     public SyncScheduler(MailAccountRepository accounts, GmailSyncService sync, ClassificationService sorting,
-                         ApplicationTracker board, DigestService digest, UserRepository users, Clock clock) {
+                         ApplicationTracker board, DigestService digest, PushService push, UserRepository users,
+                         Clock clock) {
         this.accounts = accounts;
         this.sync = sync;
         this.sorting = sorting;
         this.board = board;
         this.digest = digest;
+        this.push = push;
         this.users = users;
         this.clock = clock;
     }
@@ -66,6 +70,10 @@ public class SyncScheduler {
                     // After sorting, so today's digest includes what just arrived.
                     if (digest.sendIfDue(account) == DigestService.Outcome.SENT) {
                         log.info("Account {}: daily digest put in the inbox", account.getId());
+                    }
+                    int pushed = push.sendNew(account.getUserId());
+                    if (pushed > 0) {
+                        log.info("Account {}: pushed {} new reminders to the browser", account.getId(), pushed);
                     }
                 }
             } catch (RuntimeException e) {

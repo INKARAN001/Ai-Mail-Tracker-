@@ -10,4 +10,8 @@ db_jdbc_url = "jdbc:postgresql://ep-example-123456.ap-southeast-1.aws.neon.tech/
 db_user     = "neondb_owner"
 
 demo_enabled = true
+
+# Browser notifications: npx web-push generate-vapid-keys. Public key here, private key in the
+# vapid-private-key secret. Leave empty to keep notifications off.
+vapid_public_key = ""
 ai_enabled   = true

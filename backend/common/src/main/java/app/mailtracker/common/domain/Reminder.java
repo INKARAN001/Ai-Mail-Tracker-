@@ -10,15 +10,15 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/** A reminder that went out. For now only the daily digest, so it is never sent twice. */
+/** A reminder that went out: the daily digest, or a push for one item. Kept so nothing is sent twice. */
 @Entity
 @Table(name = "reminders")
 public class Reminder {
 
     public enum Kind { DEADLINE, BOUNCE, FOLLOW_UP, DIGEST }
 
-    /** GMAIL: put in the user's inbox. NONE: nothing needed attention, so nothing was sent. */
-    public enum Channel { GMAIL, NONE }
+    /** GMAIL: put in the user's inbox. PUSH: browser notification. NONE: nothing needed sending. */
+    public enum Channel { GMAIL, PUSH, NONE }
 
     @Id
     private UUID id;
@@ -58,6 +58,21 @@ public class Reminder {
         r.sendAt = sendAt;
         r.sentAt = sentAt;
         r.channel = channel;
+        return r;
+    }
+
+    /** A push about one item: a deadline ({@code deadlineId}) or a card's bounce or silence. */
+    public static Reminder push(UUID userId, Kind kind, UUID deadlineId, UUID processId, Instant itemAt,
+                                Instant sentAt) {
+        Reminder r = new Reminder();
+        r.id = UUID.randomUUID();
+        r.userId = userId;
+        r.kind = kind;
+        r.deadlineId = deadlineId;
+        r.processId = processId;
+        r.sendAt = itemAt;
+        r.sentAt = sentAt;
+        r.channel = Channel.PUSH;
         return r;
     }
 

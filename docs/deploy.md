@@ -62,6 +62,8 @@ terraform apply -var-file=staging.tfvars -target=google_secret_manager_secret.ap
 
 Then add a value to each secret. Use the same Google client as on your laptop. Make a new
 encryption key for the live site.
+For browser notifications, make a key pair once with `npx web-push generate-vapid-keys`. Put the
+private key in the secret below and the public key in `staging.tfvars` as `vapid_public_key`.
 
 ```bash
 add() { printf %s "$2" | gcloud secrets versions add "$1" --data-file=-; }
@@ -70,6 +72,7 @@ add google-client-secret "<from .env>"
 add token-encryption-key "$(openssl rand -base64 32)"
 add db-password          "<Neon password>"
 add anthropic-api-key    "<Claude Console key>"   # none yet? use "none" and set ai_enabled = false
+add vapid-private-key    "<privateKey from npx web-push generate-vapid-keys>"   # no push? use "none"
 ```
 
 Now create everything else:

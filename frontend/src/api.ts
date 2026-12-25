@@ -137,3 +137,11 @@ export const markDeadlineDone = (id: string) =>
   api<void>(`/deadlines/${id}`, { method: "PATCH", ...json({ done: true }) });
 export const updateSettings = (body: { digestEnabled?: boolean; digestTime?: string; timezone?: string }) =>
   api<Me>("/me/settings", { method: "PATCH", ...json(body) });
+
+// Browser notifications
+
+export const getPushKey = () => api<{ enabled: boolean; publicKey: string | null }>("/push/key");
+export const subscribePush = (subscription: PushSubscriptionJSON) =>
+  api<void>("/push/subscribe", { method: "POST", ...json(subscription) });
+export const unsubscribePush = (endpoint: string) =>
+  api<void>("/push/subscribe", { method: "DELETE", ...json({ endpoint }) });

@@ -10,6 +10,8 @@ locals {
     "token-encryption-key" = [google_service_account.api.member, google_service_account.worker.member]
     # Neon database password.
     "db-password" = [google_service_account.api.member, google_service_account.worker.member]
+    # Signs browser push notifications (worker only). The public half is a plain setting.
+    "vapid-private-key" = [google_service_account.worker.member]
     # Claude API key for AI sorting (worker only).
     "anthropic-api-key" = [google_service_account.worker.member]
   }

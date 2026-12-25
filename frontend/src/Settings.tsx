@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { ApiError, updateSettings, type Me } from "./api";
+import Notifications from "./Notifications";
 
 // Every IANA zone the browser knows, for the timezone picker.
 const ZONES: string[] = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
@@ -80,6 +81,7 @@ export default function Settings({ me }: { me: Me }) {
           )}
         </div>
       </form>
+      <Notifications demo={me.demo} />
     </section>
   );
 }

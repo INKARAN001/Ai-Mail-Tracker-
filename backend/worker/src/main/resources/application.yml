@@ -37,6 +37,12 @@ mailtracker:
     gmail-api-url: https://gmail.googleapis.com/gmail/v1/users/me
   # Linked from the daily digest email.
   app-url: ${APP_URL:http://localhost:5173}
+  # Browser notifications. Make the keys once with: npx web-push generate-vapid-keys
+  # Blank keys: push is off. The subject is a contact for push services (https or mailto).
+  push:
+    public-key: ${VAPID_PUBLIC_KEY:}
+    private-key: ${VAPID_PRIVATE_KEY:}
+    subject: ${VAPID_SUBJECT:}
   sync:
     enabled: ${SYNC_ENABLED:true}
     interval: ${SYNC_INTERVAL:5m}

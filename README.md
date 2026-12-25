@@ -28,7 +28,7 @@ This is a student project being built in stages. What works today and what is st
 | "Try the demo": a sample inbox of made-up emails, no Google account needed | Built and tested |
 | Live site on Google Cloud Run with a Neon database ([how to deploy](docs/deploy.md)) | Set up in Terraform and a Deploy workflow; not deployed yet |
 | Reminders: a daily digest in your own Gmail inbox, and a "Needs attention" panel (deadlines in the next two days, bounced applications, no reply for 14 days), with snooze and done buttons and digest settings | Built and tested; the first real digest still to do |
-| Browser push notifications | Planned |
+| Browser notifications for the same reminders (once per item, never between 21:00 and 08:00), turned on per browser in Settings | Built and tested; needs VAPID keys, and not yet tried in a real browser |
 
 The description above is the goal, not what the app does yet.
 
@@ -88,6 +88,7 @@ cd frontend && npm run lint && npm run build
 
 ## Security notes
 
+- Browser notifications are encrypted for each browser (RFC 8291) and signed (VAPID, RFC 8292) with the JDK's own crypto, checked against the RFC's worked example. The worker only sends to known push services (Google, Mozilla, Apple, Microsoft), so a made-up subscription can't make the server call other addresses.
 - The daily digest is placed straight into your inbox with Gmail's `messages.insert`, so it is never sent over email. It comes from `digest@mailtracker.invalid`, a reserved address no one can send from, and the worker sorts it with a fixed rule instead of the AI.
 - Email bodies are downloaded only to sort them and are never stored. The AI reads sender,
   subject and the first 2,000 characters of cleaned text; only its summary and fields are kept.

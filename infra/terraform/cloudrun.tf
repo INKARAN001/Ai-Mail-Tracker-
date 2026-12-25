@@ -49,7 +49,10 @@ resource "google_cloud_run_v2_service" "api" {
         startup_cpu_boost = true
       }
       dynamic "env" {
-        for_each = merge(local.backend_env, { DEMO_ENABLED = tostring(var.demo_enabled) })
+        for_each = merge(local.backend_env, {
+          DEMO_ENABLED     = tostring(var.demo_enabled)
+          VAPID_PUBLIC_KEY = var.vapid_public_key
+        })
         content {
           name  = env.key
           value = env.value
@@ -142,6 +145,7 @@ resource "google_cloud_run_v2_job" "sync" {
             APP_URL                          = google_cloud_run_v2_service.web.uri
             SPRING_MAIN_WEB_APPLICATION_TYPE = "none"
             AI_ENABLED                       = tostring(var.ai_enabled)
+            VAPID_PUBLIC_KEY                 = var.vapid_public_key
           })
           content {
             name  = env.key
@@ -149,7 +153,10 @@ resource "google_cloud_run_v2_job" "sync" {
           }
         }
         dynamic "env" {
-          for_each = merge(local.backend_secrets, { ANTHROPIC_API_KEY = "anthropic-api-key" })
+          for_each = merge(local.backend_secrets, {
+            ANTHROPIC_API_KEY = "anthropic-api-key"
+            VAPID_PRIVATE_KEY = "vapid-private-key"
+          })
           content {
             name = env.key
             value_source {

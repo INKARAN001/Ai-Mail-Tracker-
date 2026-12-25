@@ -50,3 +50,9 @@ variable "sync_schedule" {
   type        = string
   default     = "*/15 * * * *"
 }
+
+variable "vapid_public_key" {
+  description = "Public half of the browser-push key pair (npx web-push generate-vapid-keys). Empty: notifications are off. The private half goes in the vapid-private-key secret."
+  type        = string
+  default     = ""
+}
