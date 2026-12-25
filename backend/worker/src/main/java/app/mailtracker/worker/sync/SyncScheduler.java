@@ -2,43 +2,52 @@ package app.mailtracker.worker.sync;
 
 import app.mailtracker.common.domain.MailAccount;
 import app.mailtracker.common.repo.MailAccountRepository;
+import app.mailtracker.common.repo.UserRepository;
 import app.mailtracker.worker.ai.ClassificationService;
 import app.mailtracker.worker.board.ApplicationTracker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+
+import java.time.Clock;
+import java.time.Duration;
 
 /**
  * Checks every connected Gmail account on a fixed delay, then sorts the new emails and updates
  * the application board. A simple poll for the MVP; Gmail push notifications through Pub/Sub
  * can replace it later without changing GmailSyncService. One failing account never stops the
- * others.
+ * others. In a Cloud Run job ({@code SYNC_RUN_ONCE=true}) RunOnce calls it once and exits
+ * instead of the timer.
  */
 @Component
-@EnableScheduling
 @ConditionalOnProperty(name = "mailtracker.sync.enabled", havingValue = "true", matchIfMissing = true)
 public class SyncScheduler {
 
     private static final Logger log = LoggerFactory.getLogger(SyncScheduler.class);
+    private static final Duration DEMO_LIFETIME = Duration.ofDays(1);
 
     private final MailAccountRepository accounts;
     private final GmailSyncService sync;
     private final ClassificationService sorting;
     private final ApplicationTracker board;
+    private final UserRepository users;
+    private final Clock clock;
 
     public SyncScheduler(MailAccountRepository accounts, GmailSyncService sync, ClassificationService sorting,
-                         ApplicationTracker board) {
+                         ApplicationTracker board, UserRepository users, Clock clock) {
         this.accounts = accounts;
         this.sync = sync;
         this.sorting = sorting;
         this.board = board;
+        this.users = users;
+        this.clock = clock;
     }
 
     @Scheduled(initialDelayString = "PT10S", fixedDelayString = "${mailtracker.sync.interval:PT5M}")
     public void syncAll() {
+        deleteOldDemos();
         for (MailAccount account : accounts.findByStatusAndRefreshTokenEncIsNotNull(MailAccount.Status.CONNECTED)) {
             try {
                 GmailSyncService.Result result = sync.sync(account);
@@ -57,6 +66,18 @@ public class SyncScheduler {
                 log.warn("Sync failed for account {}: {}: {}", account.getId(),
                         e.getClass().getSimpleName(), e.getMessage());
             }
+        }
+    }
+
+    /** "Try the demo" users last a day; the database cascades to their sample data. */
+    private void deleteOldDemos() {
+        try {
+            int deleted = users.deleteDemoUsersCreatedBefore(clock.instant().minus(DEMO_LIFETIME));
+            if (deleted > 0) {
+                log.info("Deleted {} expired demo users", deleted);
+            }
+        } catch (RuntimeException e) {
+            log.warn("Demo cleanup failed: {}: {}", e.getClass().getSimpleName(), e.getMessage());
         }
     }
 }

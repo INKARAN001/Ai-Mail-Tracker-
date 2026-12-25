@@ -12,6 +12,7 @@ and prioritizes every new email, and builds an application board (Applied, Asses
 Interview, Offer, Rejected, Not delivered) with reminders for deadlines, bounces and silence.
 
 Design decisions are recorded in [`docs/decisions/`](docs/decisions/).
+How to put it online: [`docs/deploy.md`](docs/deploy.md).
 
 ## Status: in progress
 
@@ -24,7 +25,8 @@ This is a student project being built in stages. What works today and what is st
 | Recent-email list (Inbox tab), with category, priority and summary | Built |
 | AI sorting: fixed rules, then Claude Haiku 5.5 for category, priority, company, stage and deadlines | Built and tested; needs an `ANTHROPIC_API_KEY` to run (rules work without one) |
 | Application board (Applied, Assessment, Interview, Offer, Rejected), filled from sorted emails; cards can also be added and moved by hand | Built and tested; cards from emails need the first real run |
-| Live demo with a sample inbox | Planned |
+| "Try the demo": a sample inbox of made-up emails, no Google account needed | Built and tested |
+| Live site on Google Cloud Run with a Neon database ([how to deploy](docs/deploy.md)) | Set up in Terraform and a Deploy workflow; not deployed yet |
 | Reminders | Planned |
 
 The description above is the goal, not what the app does yet.
@@ -37,7 +39,7 @@ The description above is the goal, not what the app does yet.
 | `backend/common/` | Entities, repositories, Flyway migrations, token encryption |
 | `backend/api/` | Spring Boot REST API under `/api/v1`, Google sign-in |
 | `backend/worker/` | Background worker: Gmail sync on a schedule, then AI sorting, then the application board |
-| `infra/terraform/` | Google Cloud resources |
+| `infra/terraform/` | Google Cloud resources: Cloud Run, the sync job and its timer, secrets |
 | `ai-testset/` | Hand-labelled emails for measuring the classifier |
 | `docs/decisions/` | Why key choices were made (for example, the AI model and how emails become board cards) |
 | `logo/` | Logo files (SVG and PNG, light and dark versions, app icon, favicon) |
@@ -69,7 +71,8 @@ Needs JDK 21, Node 22 and Docker Desktop.
    ```sh
    cd frontend && npm install && npm run dev
    ```
-   Open http://localhost:5173 and sign in with Google.
+   Open http://localhost:5173 and sign in with Google. With `DEMO_ENABLED=true` in `.env`, the
+   sign-in page also offers **Try the demo**.
 
 To run everything in containers instead: `docker compose --profile app up -d --build`, then
 open http://localhost:3000 (add `http://localhost:3000/api/v1/auth/google/callback` as a

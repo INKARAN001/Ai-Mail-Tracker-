@@ -49,6 +49,10 @@ mailtracker:
   token-encryption-key: ${TOKEN_ENCRYPTION_KEY}
   # Where the browser lands after sign-in. "/" works when the frontend proxies /api.
   frontend-url: ${FRONTEND_URL:/}
+  # "Try the demo": a sample inbox with no Google account. Turn on only for the public demo site.
+  demo:
+    enabled: ${DEMO_ENABLED:false}
+    max-per-hour: ${DEMO_MAX_PER_HOUR:100}
 
 management:
   endpoints:

@@ -34,6 +34,10 @@ public class User {
     @Column(name = "auto_clean_enabled", nullable = false)
     private boolean autoCleanEnabled = false;
 
+    /** A "Try the demo" visitor: sample data only, no Gmail, deleted after a day. */
+    @Column(nullable = false)
+    private boolean demo = false;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -48,7 +52,15 @@ public class User {
         this.createdAt = Instant.now();
     }
 
+    /** A demo visitor. The subject never collides with Google's, which are numeric. */
+    public static User demo(String subject, String email, String name) {
+        User user = new User(subject, email, name);
+        user.demo = true;
+        return user;
+    }
+
     public UUID getId() { return id; }
+    public boolean isDemo() { return demo; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
     public String getName() { return name; }

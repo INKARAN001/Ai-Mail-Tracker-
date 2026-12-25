@@ -24,7 +24,7 @@ public class MeController {
     public record AccountView(String emailAddress, String status, boolean hasRefreshToken, Instant lastSyncedAt) {}
 
     public record MeView(UUID id, String email, String name, LocalTime digestTime, String timezone,
-                         boolean autoCleanEnabled, AccountView account) {}
+                         boolean autoCleanEnabled, boolean demo, AccountView account) {}
 
     private final UserRepository users;
     private final MailAccountRepository accounts;
@@ -43,7 +43,7 @@ public class MeController {
                 .map(MeController::toView)
                 .orElse(null);
         return new MeView(user.getId(), user.getEmail(), user.getName(), user.getDigestTime(),
-                user.getTimezone(), user.isAutoCleanEnabled(), account);
+                user.getTimezone(), user.isAutoCleanEnabled(), user.isDemo(), account);
     }
 
     /** The token itself never leaves the server; the browser only learns whether one exists. */

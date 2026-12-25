@@ -38,6 +38,8 @@ mailtracker:
   sync:
     enabled: ${SYNC_ENABLED:true}
     interval: ${SYNC_INTERVAL:5m}
+    # true in the Cloud Run job: one pass, then exit (Cloud Scheduler starts it on a timer).
+    run-once: ${SYNC_RUN_ONCE:false}
     initial-days: 30
     max-initial-messages: 500
   ai:

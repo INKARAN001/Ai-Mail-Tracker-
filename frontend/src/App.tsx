@@ -1,7 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import Board from "./Board";
-import { ApiError, getEmails, getMe, logout, SIGN_IN_URL, type EmailItem, type Me } from "./api";
+import {
+  ApiError,
+  getDemoAvailability,
+  getEmails,
+  getMe,
+  logout,
+  SIGN_IN_URL,
+  startDemo,
+  type EmailItem,
+  type Me,
+} from "./api";
 
 export default function App() {
   const me = useQuery({ queryKey: ["me"], queryFn: getMe });
@@ -14,6 +24,12 @@ export default function App() {
 
 function SignIn() {
   const failed = new URLSearchParams(window.location.search).has("login_error");
+  const qc = useQueryClient();
+  const demo = useQuery({ queryKey: ["demo"], queryFn: getDemoAvailability, retry: false });
+  const tryDemo = useMutation({
+    mutationFn: startDemo,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
+  });
   return (
     <Centered>
       <h1>
@@ -33,6 +49,26 @@ function SignIn() {
       <p className="mt-3 max-w-sm text-center text-xs text-slate-500">
         Ai Mail Tracker asks for permission to read and label your Gmail. It stores summaries, never full emails.
       </p>
+      {demo.data?.enabled && (
+        <div className="mt-8 flex flex-col items-center border-t border-slate-200 pt-6">
+          <button
+            type="button"
+            onClick={() => tryDemo.mutate()}
+            disabled={tryDemo.isPending}
+            className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 font-medium hover:bg-slate-50 disabled:opacity-50"
+          >
+            {tryDemo.isPending ? "Setting up the demo…" : "Try the demo"}
+          </button>
+          <p className="mt-2 max-w-sm text-center text-xs text-slate-500">
+            No Google account needed. You get a sample inbox of made-up emails, deleted after a day.
+          </p>
+          {tryDemo.isError && (
+            <p className="mt-2 text-sm text-red-600" role="alert">
+              {tryDemo.error instanceof ApiError ? tryDemo.error.message : "Could not start the demo."}
+            </p>
+          )}
+        </div>
+      )}
     </Centered>
   );
 }
@@ -63,23 +99,35 @@ function Home({ me }: { me: Me }) {
       </header>
 
       <section className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3">
-        <p className="text-sm">
-          <span className="font-medium">{me.name ?? me.email}</span>{" "}
-          <span className="text-slate-500">{me.email}</span>
-        </p>
-        <p className="flex items-center gap-2 text-sm">
-          <span className={`h-2.5 w-2.5 rounded-full ${connected ? "bg-green-500" : "bg-amber-500"}`} />
-          {connected ? (
-            <span>Gmail connected: {account!.emailAddress}</span>
-          ) : (
-            <span>
-              Gmail needs to be reconnected.{" "}
-              <a href={`${SIGN_IN_URL}?consent=true`} className="underline">
-                Reconnect
-              </a>
+        {me.demo ? (
+          <p className="text-sm">
+            <span className="font-medium">Demo account.</span>{" "}
+            <span className="text-slate-600">
+              These are made-up emails, already sorted. Move cards around freely: this copy is yours and is deleted
+              after a day.
             </span>
-          )}
-        </p>
+          </p>
+        ) : (
+          <>
+            <p className="text-sm">
+              <span className="font-medium">{me.name ?? me.email}</span>{" "}
+              <span className="text-slate-500">{me.email}</span>
+            </p>
+            <p className="flex items-center gap-2 text-sm">
+              <span className={`h-2.5 w-2.5 rounded-full ${connected ? "bg-green-500" : "bg-amber-500"}`} />
+              {connected ? (
+                <span>Gmail connected: {account!.emailAddress}</span>
+              ) : (
+                <span>
+                  Gmail needs to be reconnected.{" "}
+                  <a href={`${SIGN_IN_URL}?consent=true`} className="underline">
+                    Reconnect
+                  </a>
+                </span>
+              )}
+            </p>
+          </>
+        )}
       </section>
 
       <nav className="mt-6 flex gap-1 border-b border-slate-200" aria-label="Views">
@@ -98,7 +146,7 @@ function Home({ me }: { me: Me }) {
         ))}
       </nav>
 
-      {tab === "board" ? <Board /> : connected ? <Inbox lastSyncedAt={account!.lastSyncedAt} /> : null}
+      {tab === "board" ? <Board /> : connected || me.demo ? <Inbox lastSyncedAt={account?.lastSyncedAt ?? null} /> : null}
     </div>
   );
 }

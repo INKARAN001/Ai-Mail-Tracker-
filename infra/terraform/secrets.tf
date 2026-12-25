@@ -8,8 +8,10 @@ locals {
     "google-client-secret" = [google_service_account.api.member, google_service_account.worker.member]
     # Replaced by a Cloud KMS key in week 7; until then the AES key lives here.
     "token-encryption-key" = [google_service_account.api.member, google_service_account.worker.member]
+    # Neon database password.
+    "db-password" = [google_service_account.api.member, google_service_account.worker.member]
     # Claude API key for AI sorting (worker only).
-    "anthropic-api-key"    = [google_service_account.worker.member]
+    "anthropic-api-key" = [google_service_account.worker.member]
   }
 
   secret_access = merge([

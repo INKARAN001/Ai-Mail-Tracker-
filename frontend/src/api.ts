@@ -37,6 +37,8 @@ export interface Me {
   digestTime: string;
   timezone: string;
   autoCleanEnabled: boolean;
+  /** A "Try the demo" visitor: sample emails, no Gmail. */
+  demo: boolean;
   account: { emailAddress: string; status: string; hasRefreshToken: boolean; lastSyncedAt: string | null } | null;
 }
 
@@ -60,6 +62,8 @@ export const getMe = () => api<Me>("/me");
 export const getEmails = () => api<EmailItem[]>("/emails");
 export const logout = () => api<void>("/auth/logout", { method: "POST" });
 export const SIGN_IN_URL = "/api/v1/auth/google/start";
+export const getDemoAvailability = () => api<{ enabled: boolean }>("/auth/demo");
+export const startDemo = () => api<void>("/auth/demo", { method: "POST" });
 
 // Application board
 

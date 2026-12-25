@@ -68,6 +68,12 @@ class AuthFlowIT {
     }
 
     @Test
+    void theDemoIsOffUnlessTurnedOn() throws Exception {
+        mvc.perform(get("/api/v1/auth/demo")).andExpect(jsonPath("$.enabled").value(false));
+        mvc.perform(post("/api/v1/auth/demo").with(csrf())).andExpect(status().isNotFound());
+    }
+
+    @Test
     void startRedirectsToGoogleWithOfflineAccessAndGmailScope() throws Exception {
         mvc.perform(get("/api/v1/auth/google/start"))
                 .andExpect(status().isFound())

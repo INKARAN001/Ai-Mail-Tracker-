@@ -1,5 +1,13 @@
 # Copy to staging.tfvars (git-ignored) and run:
 #   terraform plan -var-file=staging.tfvars
-project_id  = "ai-mail-tracker"
-environment = "staging"
-region      = "asia-south1"
+project_id        = "ai-mail-tracker"
+environment       = "staging"
+region            = "asia-south1"
+github_repository = "INKARAN001/Ai-Mail-Tracker-"
+
+# From the Neon console (Connection details, "Java" tab). Use the direct host, not "-pooler".
+db_jdbc_url = "jdbc:postgresql://ep-example-123456.ap-southeast-1.aws.neon.tech/neondb?sslmode=require"
+db_user     = "neondb_owner"
+
+demo_enabled = true
+ai_enabled   = true

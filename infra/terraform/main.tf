@@ -1,5 +1,5 @@
 # Week 1 foundations: APIs, image registry, queues, service accounts and secret slots.
-# Cloud Run services and Cloud SQL come in week 4, when staging is first deployed.
+# Cloud Run is in cloudrun.tf; the database is a Neon Postgres outside Google Cloud.
 
 locals {
   services = [
@@ -12,6 +12,8 @@ locals {
     "artifactregistry.googleapis.com",
     "cloudscheduler.googleapis.com",
     "iamcredentials.googleapis.com",
+    "iam.googleapis.com",
+    "sts.googleapis.com",
   ]
 }
 
@@ -26,6 +28,24 @@ resource "google_artifact_registry_repository" "images" {
   location      = var.region
   format        = "DOCKER"
   description   = "api, worker and web images"
+
+  # Every deploy pushes three images; keep the last few so storage stays in the free tier.
+  cleanup_policy_dry_run = false
+  cleanup_policies {
+    id     = "keep-recent"
+    action = "KEEP"
+    most_recent_versions {
+      keep_count = 3
+    }
+  }
+  cleanup_policies {
+    id     = "delete-old"
+    action = "DELETE"
+    condition {
+      tag_state  = "ANY"
+      older_than = "86400s"
+    }
+  }
 
   depends_on = [google_project_service.enabled]
 }
