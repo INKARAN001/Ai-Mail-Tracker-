@@ -60,3 +60,52 @@ export const getMe = () => api<Me>("/me");
 export const getEmails = () => api<EmailItem[]>("/emails");
 export const logout = () => api<void>("/auth/logout", { method: "POST" });
 export const SIGN_IN_URL = "/api/v1/auth/google/start";
+
+// Application board
+
+export type Stage = "APPLIED" | "ASSESSMENT" | "INTERVIEW" | "OFFER" | "REJECTED" | "NOT_DELIVERED" | "WITHDRAWN";
+
+export interface DeadlineItem {
+  id: string;
+  title: string;
+  dueAt: string;
+  kind: "TEST" | "INTERVIEW" | "FORM";
+}
+
+export interface Card {
+  id: string;
+  company: string;
+  role: string | null;
+  stage: Stage;
+  source: string | null;
+  appliedAt: string | null;
+  lastActivityAt: string | null;
+  emailCount: number;
+  nextDeadline: DeadlineItem | null;
+}
+
+export interface CardHistory {
+  events: { fromStage: Stage | null; toStage: Stage; createdBy: "AI" | "RULE" | "USER"; at: string; emailId: string | null }[];
+  emails: {
+    id: string;
+    fromName: string | null;
+    fromEmail: string | null;
+    subject: string | null;
+    summary: string | null;
+    category: string | null;
+    receivedAt: string;
+  }[];
+  deadlines: DeadlineItem[];
+}
+
+const json = (body: unknown): RequestInit => ({
+  body: JSON.stringify(body),
+  headers: { "Content-Type": "application/json" },
+});
+
+export const getBoard = () => api<Card[]>("/processes?type=APPLICATION");
+export const addCard = (body: { company: string; role?: string }) =>
+  api<Card>("/processes", { method: "POST", ...json(body) });
+export const updateCard = (id: string, body: { stage?: Stage; company?: string; role?: string }) =>
+  api<Card>(`/processes/${id}`, { method: "PATCH", ...json(body) });
+export const getCardHistory = (id: string) => api<CardHistory>(`/processes/${id}/events`);

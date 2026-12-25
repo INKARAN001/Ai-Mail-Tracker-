@@ -47,6 +47,11 @@ public final class EmailText {
         return result.length() <= maxChars ? result : result.substring(0, maxChars);
     }
 
+    /** The decoded text of the first part of a type, or null. */
+    public static String partText(GmailClient.Payload payload, String mimeType) {
+        return firstPart(payload, mimeType);
+    }
+
     /** Depth-first search for the first part of a type, decoded. */
     private static String firstPart(GmailClient.Payload part, String mimeType) {
         if (part == null) {

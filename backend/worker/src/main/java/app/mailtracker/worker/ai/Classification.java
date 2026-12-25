@@ -1,5 +1,7 @@
 package app.mailtracker.worker.ai;
 
+import app.mailtracker.common.domain.Stage;
+
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -14,12 +16,18 @@ public record Classification(Category category, int priority, String priorityRea
 
     public enum Category { APPLICATION, JOB_ALERT, PERSON, NOTIFICATION, ORDER, CODE_SECURITY, PROMOTION, BOUNCE, OTHER }
 
-    public enum Stage { APPLIED, ASSESSMENT, INTERVIEW, OFFER, REJECTED, NOT_DELIVERED, WITHDRAWN }
-
     public enum DeadlineKind { TEST, INTERVIEW, FORM }
 
-    /** The job application this email is about. {@code role} may be null. */
-    public record Application(String company, String role, Stage stage) {}
+    /**
+     * The job application this email is about. {@code role} may be null. {@code companyDomain}
+     * is set only by the bounce rule, from the address that could not be reached.
+     */
+    public record Application(String company, String role, Stage stage, String companyDomain) {}
+
+    public Classification withApplication(Application app) {
+        return new Classification(category, priority, priorityReason, needsAction, fromRealPerson, summary, app,
+                deadlines, source);
+    }
 
     public record Deadline(String title, OffsetDateTime dueAt, DeadlineKind kind) {}
 }

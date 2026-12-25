@@ -2,7 +2,7 @@ package app.mailtracker.worker.ai;
 
 import app.mailtracker.worker.ai.Classification.Category;
 import app.mailtracker.worker.ai.Classification.DeadlineKind;
-import app.mailtracker.worker.ai.Classification.Stage;
+import app.mailtracker.common.domain.Stage;
 import com.anthropic.client.AnthropicClient;
 import com.anthropic.core.JsonValue;
 import com.anthropic.models.messages.CacheControlEphemeral;

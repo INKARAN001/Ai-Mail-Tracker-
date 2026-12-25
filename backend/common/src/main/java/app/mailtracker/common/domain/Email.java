@@ -63,6 +63,14 @@ public class Email {
     @Column(name = "processed_at")
     private Instant processedAt;
 
+    /** The board card this email belongs to, if any. */
+    @Column(name = "process_id")
+    private UUID processId;
+
+    /** When the board step read this email. */
+    @Column(name = "tracked_at")
+    private Instant trackedAt;
+
     protected Email() {
     }
 
@@ -107,4 +115,6 @@ public class Email {
     public boolean isNeedsAction() { return needsAction; }
     public String getSummary() { return summary; }
     public Instant getProcessedAt() { return processedAt; }
+    public UUID getProcessId() { return processId; }
+    public Instant getTrackedAt() { return trackedAt; }
 }

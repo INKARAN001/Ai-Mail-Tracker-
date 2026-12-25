@@ -21,9 +21,9 @@ This is a student project being built in stages. What works today and what is st
 |---|---|
 | Google sign-in and Gmail connection, encrypted token storage | Working |
 | Gmail sync: reads the last 30 days, then checks for new mail every 5 minutes | Built and tested; first run on a real inbox still to do |
-| Recent-email list on the home page, with category, priority and summary | Built |
+| Recent-email list (Inbox tab), with category, priority and summary | Built |
 | AI sorting: fixed rules, then Claude Haiku 5.5 for category, priority, company, stage and deadlines | Built and tested; needs an `ANTHROPIC_API_KEY` to run (rules work without one) |
-| Application board (Applied, Assessment, Interview, Offer, Rejected) | Next |
+| Application board (Applied, Assessment, Interview, Offer, Rejected), filled from sorted emails; cards can also be added and moved by hand | Built and tested; cards from emails need the first real run |
 | Live demo with a sample inbox | Planned |
 | Reminders | Planned |
 
@@ -36,10 +36,10 @@ The description above is the goal, not what the app does yet.
 | `frontend/` | React, Vite, TypeScript, Tailwind, TanStack Query |
 | `backend/common/` | Entities, repositories, Flyway migrations, token encryption |
 | `backend/api/` | Spring Boot REST API under `/api/v1`, Google sign-in |
-| `backend/worker/` | Background worker: Gmail sync on a schedule, then AI sorting |
+| `backend/worker/` | Background worker: Gmail sync on a schedule, then AI sorting, then the application board |
 | `infra/terraform/` | Google Cloud resources |
 | `ai-testset/` | Hand-labelled emails for measuring the classifier |
-| `docs/decisions/` | Why key choices were made (for example, the AI model) |
+| `docs/decisions/` | Why key choices were made (for example, the AI model and how emails become board cards) |
 | `logo/` | Logo files (SVG and PNG, light and dark versions, app icon, favicon) |
 | `.github/workflows/` | CI: tests, lint, image build and scan, Terraform validate |
 

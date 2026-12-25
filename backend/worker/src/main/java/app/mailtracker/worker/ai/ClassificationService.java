@@ -74,7 +74,21 @@ public class ClassificationService {
         for (Email email : pending) {
             Optional<Classification> byRule = FixedRules.match(email.getFromEmail(), email.getSubject());
             if (byRule.isPresent()) {
-                save(email, byRule.get());
+                Classification result = byRule.get();
+                if (result.category() == Classification.Category.BOUNCE) {
+                    try {
+                        if (accessToken == null) {
+                            accessToken = tokens.accessToken(cipher.decrypt(account.getRefreshTokenEnc()));
+                        }
+                        result = Bounces.withBouncedCompany(result,
+                                gmail.fullMessage(accessToken, email.getGmailMessageId()));
+                    } catch (RuntimeException e) {
+                        // The bounce is still shown in the inbox; it just is not put on a card.
+                        log.info("Could not read bounce details for email {}: {}", email.getId(),
+                                e.getClass().getSimpleName());
+                    }
+                }
+                save(email, result);
                 done++;
                 continue;
             }

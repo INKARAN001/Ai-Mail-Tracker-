@@ -121,18 +121,37 @@ class ClassificationServiceIT {
 
     @Test
     void fixedRulesSortWithoutTheAiOrGmail() {
-        Email bounce = stored("b1", "mailer-daemon@googlemail.com", "Delivery Status Notification (Failure)");
+        Email alert = stored("j1", "jobalerts-noreply@linkedin.com", "10 new jobs for you");
         google.expect(never(), requestTo(TOKEN_URI));
 
         int done = service(e -> { throw new AssertionError("AI must not be called"); }).sortPending(account);
 
         google.verify();
         assertThat(done).isEqualTo(1);
+        Email after = reload(alert);
+        assertThat(after.getCategory()).isEqualTo("JOB_ALERT");
+        assertThat(after.getPriority()).isEqualTo((short) 1);
+        assertThat(after.getProcessedAt()).isEqualTo(NOW);
+        assertThat(after.getAiJson()).contains("\"source\": \"RULE\"");
+    }
+
+    @Test
+    void aBounceIsSortedByRuleAndNamesTheCompanyThatCouldNotBeReached() {
+        Email bounce = stored("b1", "mailer-daemon@googlemail.com", "Delivery Status Notification (Failure)");
+        google.expect(requestTo(TOKEN_URI))
+                .andRespond(withSuccess("{\"access_token\":\"access-1\"}", MediaType.APPLICATION_JSON));
+        google.expect(requestTo(GMAIL + "/messages/b1?format=full"))
+                .andRespond(withSuccess("{\"id\":\"b1\",\"payload\":{\"mimeType\":\"multipart/report\",\"headers\":["
+                        + "{\"name\":\"X-Failed-Recipients\",\"value\":\"hr@careers.3cs.lk\"}]}}", MediaType.APPLICATION_JSON));
+
+        service(e -> { throw new AssertionError("AI must not be called"); }).sortPending(account);
+
+        google.verify();
         Email after = reload(bounce);
         assertThat(after.getCategory()).isEqualTo("BOUNCE");
         assertThat(after.getPriority()).isEqualTo((short) 5);
-        assertThat(after.getProcessedAt()).isEqualTo(NOW);
-        assertThat(after.getAiJson()).contains("\"source\": \"RULE\"");
+        assertThat(after.getAiJson()).contains("\"company\": \"3cs.lk\"", "\"stage\": \"NOT_DELIVERED\"",
+                "\"company_domain\": \"3cs.lk\"");
     }
 
     @Test

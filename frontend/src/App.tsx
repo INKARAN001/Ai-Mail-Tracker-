@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import Board from "./Board";
 import { ApiError, getEmails, getMe, logout, SIGN_IN_URL, type EmailItem, type Me } from "./api";
 
 export default function App() {
@@ -41,11 +43,12 @@ function Home({ me }: { me: Me }) {
     mutationFn: logout,
     onSuccess: () => qc.resetQueries({ queryKey: ["me"] }),
   });
+  const [tab, setTab] = useState<"board" | "inbox">("board");
   const account = me.account;
   const connected = account?.status === "CONNECTED" && account.hasRefreshToken;
 
   return (
-    <div className="mx-auto max-w-3xl p-6">
+    <div className="mx-auto max-w-6xl p-6">
       <header className="flex items-center justify-between">
         <h1>
           <img src="/logo-horizontal.svg" alt="Ai Mail Tracker" className="h-9 w-auto" />
@@ -59,12 +62,12 @@ function Home({ me }: { me: Me }) {
         </button>
       </header>
 
-      <section className="mt-8 rounded-xl border border-slate-200 bg-white p-6">
-        <p className="text-slate-600">Signed in as</p>
-        <p className="text-lg font-medium">{me.name ?? me.email}</p>
-        <p className="text-sm text-slate-500">{me.email}</p>
-
-        <div className="mt-4 flex items-center gap-2 text-sm">
+      <section className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3">
+        <p className="text-sm">
+          <span className="font-medium">{me.name ?? me.email}</span>{" "}
+          <span className="text-slate-500">{me.email}</span>
+        </p>
+        <p className="flex items-center gap-2 text-sm">
           <span className={`h-2.5 w-2.5 rounded-full ${connected ? "bg-green-500" : "bg-amber-500"}`} />
           {connected ? (
             <span>Gmail connected: {account!.emailAddress}</span>
@@ -76,10 +79,26 @@ function Home({ me }: { me: Me }) {
               </a>
             </span>
           )}
-        </div>
+        </p>
       </section>
 
-      {connected && <Inbox lastSyncedAt={account!.lastSyncedAt} />}
+      <nav className="mt-6 flex gap-1 border-b border-slate-200" aria-label="Views">
+        {(["board", "inbox"] as const).map((t) => (
+          <button
+            key={t}
+            type="button"
+            onClick={() => setTab(t)}
+            aria-current={tab === t ? "page" : undefined}
+            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${
+              tab === t ? "border-slate-900 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            {t === "board" ? "Applications" : "Inbox"}
+          </button>
+        ))}
+      </nav>
+
+      {tab === "board" ? <Board /> : connected ? <Inbox lastSyncedAt={account!.lastSyncedAt} /> : null}
     </div>
   );
 }
@@ -93,7 +112,7 @@ function Inbox({ lastSyncedAt }: { lastSyncedAt: string | null }) {
   const emails = useQuery({ queryKey: ["emails"], queryFn: getEmails, refetchInterval: 60_000 });
 
   return (
-    <section className="mt-6">
+    <section className="mt-6 max-w-3xl">
       <div className="flex items-baseline justify-between">
         <h2 className="text-lg font-medium">Recent email</h2>
         <span className="text-xs text-slate-500">
@@ -114,9 +133,6 @@ function Inbox({ lastSyncedAt }: { lastSyncedAt: string | null }) {
           ))}
         </ul>
       )}
-      <p className="mt-4 text-xs text-slate-500">
-        The application board is coming next.
-      </p>
     </section>
   );
 }

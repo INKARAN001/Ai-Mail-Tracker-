@@ -4,7 +4,7 @@ import app.mailtracker.worker.ai.Classification.Application;
 import app.mailtracker.worker.ai.Classification.Category;
 import app.mailtracker.worker.ai.Classification.Deadline;
 import app.mailtracker.worker.ai.Classification.DeadlineKind;
-import app.mailtracker.worker.ai.Classification.Stage;
+import app.mailtracker.common.domain.Stage;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import tools.jackson.core.JacksonException;
@@ -18,8 +18,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Reads the model's JSON answer and checks every field. Email text is untrusted and so is
- * anything the model wrote about it: values outside the allowed sets are dropped or clamped.
+ * Reads a sorting result, either the model's JSON answer or the copy kept in emails.ai_json,
+ * and checks every field. Email text is untrusted and so is anything the model wrote about it:
+ * values outside the allowed sets are dropped or clamped.
  */
 public final class ClassificationParser {
 
@@ -33,14 +34,15 @@ public final class ClassificationParser {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record RawOutput(String category, Integer priority,
+    record RawOutput(String source, String category, Integer priority,
                      @JsonProperty("priority_reason") String priorityReason,
                      @JsonProperty("needs_action") Boolean needsAction,
                      @JsonProperty("from_real_person") Boolean fromRealPerson,
                      String summary, RawApplication application, List<RawDeadline> deadlines) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record RawApplication(String company, String role, String stage) {}
+    record RawApplication(String company, String role, String stage,
+                          @JsonProperty("company_domain") String companyDomain) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     record RawDeadline(String title, @JsonProperty("due_at") String dueAt, String kind) {}
@@ -62,7 +64,8 @@ public final class ClassificationParser {
         int priority = raw.priority() == null ? 3 : Math.clamp(raw.priority(), 1, 5);
         return new Classification(category, priority, cut(raw.priorityReason(), 200),
                 Boolean.TRUE.equals(raw.needsAction()), Boolean.TRUE.equals(raw.fromRealPerson()),
-                cut(raw.summary(), 500), application(raw.application()), deadlines(raw.deadlines()), "AI");
+                cut(raw.summary(), 500), application(raw.application()), deadlines(raw.deadlines()),
+                "RULE".equals(raw.source()) ? "RULE" : "AI");
     }
 
     /** The JSON kept in emails.ai_json, in the plan's field names. */
@@ -82,6 +85,9 @@ public final class ClassificationParser {
             app.put("company", c.application().company());
             app.put("role", c.application().role());
             app.put("stage", c.application().stage().name());
+            if (c.application().companyDomain() != null) {
+                app.put("company_domain", c.application().companyDomain());
+            }
             out.put("application", app);
         }
         List<Map<String, Object>> deadlines = new ArrayList<>();
@@ -105,7 +111,7 @@ public final class ClassificationParser {
         String company = cut(raw.company(), 200);
         Stage stage = enumOrNull(Stage.class, raw.stage());
         if (company == null || stage == null) return null;
-        return new Application(company, cut(raw.role(), 200), stage);
+        return new Application(company, cut(raw.role(), 200), stage, cut(raw.companyDomain(), 253));
     }
 
     private static List<Deadline> deadlines(List<RawDeadline> raw) {
