@@ -1,5 +1,8 @@
 # Putting Ai Mail Tracker online
 
+> **No payment card?** [deploy-render.md](deploy-render.md) puts the app online for free on
+> Render and Neon. This page needs billing turned on in Google Cloud.
+
 The live site runs on Google Cloud Run, with a free Neon Postgres database. When nobody is
 using it, nothing runs. That should keep it within the free allowances, apart from a few
 cents for image storage and secret reads. Set a budget alert anyway (step 1).

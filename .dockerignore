@@ -1,0 +1,14 @@
+# For builds that use the whole repository as context (infra/render/Dockerfile).
+# Never send secrets or personal data to a build.
+.env
+.env.*
+!.env.example
+*.tfvars
+ai-testset/data/
+.git/
+**/node_modules
+**/dist
+**/target
+**/.idea
+**/*.iml
+*.pdf

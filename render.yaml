@@ -1,0 +1,34 @@
+# Render Blueprint: the free, no-card way to put Ai Mail Tracker online (docs/deploy-render.md).
+# One web service is both the API and the web app; the database is Neon's free plan.
+# The Gmail sync worker isn't hosted here (Render charges for background jobs).
+services:
+  - type: web
+    name: ai-mail-tracker
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: commit
+    dockerfilePath: ./infra/render/Dockerfile
+    dockerContext: .
+    # Liveness doesn't query the database, so health checks let Neon's free database sleep.
+    healthCheckPath: /actuator/health/liveness
+    envVars:
+      # From Neon (Connection details, Java tab, connection pooling off). Entered in Render.
+      - key: MAILTRACKER_DB_URL
+        sync: false
+      - key: MAILTRACKER_DB_USER
+        sync: false
+      - key: MAILTRACKER_DB_PASSWORD
+        sync: false
+      # The same Google OAuth client as on your laptop (.env).
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      # Encrypts Gmail tokens in the database. Render makes a random one once; never change it,
+      # or stored Gmail connections can no longer be read.
+      - key: TOKEN_ENCRYPTION_KEY
+        generateValue: true
+      - key: DEMO_ENABLED
+        value: "true"
