@@ -26,6 +26,7 @@ import java.time.Instant;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 @SpringBootTest(properties = {
         "TOKEN_ENCRYPTION_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
@@ -147,6 +148,19 @@ class ApplicationTrackerIT {
 
         assertThat(cardDeadlines()).singleElement()
                 .satisfies(d -> assertThat(d.getDueAt()).isEqualTo(Instant.parse("2026-12-10T10:00:00Z")));
+    }
+
+    @Test
+    void twoDeadlinesOfTheSameKindInOneEmailAreBothKept() {
+        sorted("m1", "t1", "hr@acme.com", T, application("Acme", "ASSESSMENT",
+                "[{\"title\":\"Send your CV\",\"due_at\":\"2026-12-07T12:00:00Z\",\"kind\":\"FORM\"},"
+                        + "{\"title\":\"Send your transcript\",\"due_at\":\"2026-12-11T12:00:00Z\",\"kind\":\"FORM\"}]"));
+
+        tracker.trackPending(account);
+
+        assertThat(cardDeadlines()).extracting(Deadline::getTitle, Deadline::getDueAt).containsExactly(
+                tuple("Send your CV", Instant.parse("2026-12-07T12:00:00Z")),
+                tuple("Send your transcript", Instant.parse("2026-12-11T12:00:00Z")));
     }
 
     @Test
