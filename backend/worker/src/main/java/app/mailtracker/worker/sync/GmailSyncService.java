@@ -13,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.util.HtmlUtils;
 
 import java.time.Clock;
@@ -128,7 +129,16 @@ public class GmailSyncService {
         if (emails.existsByAccountIdAndGmailMessageId(account.getId(), messageId)) {
             return false;
         }
-        GmailClient.Message m = gmail.message(accessToken, messageId);
+        GmailClient.Message m;
+        try {
+            m = gmail.message(accessToken, messageId);
+        } catch (HttpClientErrorException.NotFound e) {
+            // Deleted for good before we fetched it (saving a draft replaces its message, for
+            // example). Skip it: failing here would stop the history point moving forward, and
+            // the same missing message would break every sync after this one.
+            log.debug("Message {} is gone from Gmail; skipped", messageId);
+            return false;
+        }
         if (!tracked(m.labelsOrEmpty())) {
             return false;
         }

@@ -141,6 +141,30 @@ class GmailSyncServiceIT {
     }
 
     @Test
+    void aMessageDeletedBeforeItIsFetchedIsSkippedAndSyncMovesOn() {
+        // Saving a draft replaces its message, so a "message added" can be gone a moment later.
+        accounts.recordSync(account.getId(), 100L, NOW.minusSeconds(300));
+        account = accounts.findById(account.getId()).orElseThrow();
+
+        expectAccessToken();
+        google.expect(requestTo(GMAIL + "/history?startHistoryId=100&historyTypes=messageAdded"))
+                .andRespond(json("{\"history\":[{\"messagesAdded\":[{\"message\":{\"id\":\"gone\"}},"
+                        + "{\"message\":{\"id\":\"m3\"}}]}],\"historyId\":\"130\"}"));
+        google.expect(requestTo(GMAIL + "/messages/gone?format=metadata&metadataHeaders=From&metadataHeaders=Subject"))
+                .andRespond(withStatus(HttpStatus.NOT_FOUND));
+        google.expect(requestTo(GMAIL + "/messages/m3?format=metadata&metadataHeaders=From&metadataHeaders=Subject"))
+                .andRespond(json(message("m3", "INBOX", "hr@globex.com", "Interview invitation", "Hi")));
+
+        GmailSyncService.Result result = service.sync(account);
+
+        google.verify();
+        assertThat(result.outcome()).isEqualTo(GmailSyncService.Outcome.SYNCED);
+        assertThat(result.saved()).isEqualTo(1);
+        // The history point moves past the deleted message, so it is never asked for again.
+        assertThat(accounts.findById(account.getId()).orElseThrow().getHistoryId()).isEqualTo(130L);
+    }
+
+    @Test
     void expiredHistoryFallsBackToReadingRecentMail() {
         accounts.recordSync(account.getId(), 5L, NOW.minusSeconds(86400 * 10));
         account = accounts.findById(account.getId()).orElseThrow();
