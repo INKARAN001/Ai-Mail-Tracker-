@@ -57,3 +57,7 @@ mailtracker:
     model: claude-haiku-5-5
     batch-size: 100
     max-input-chars: 2000
+  # The AI accuracy check (ai-testset/README.md): set EVAL_LABELS to run it once instead of syncing.
+  eval:
+    labels: ${EVAL_LABELS:}
+    account: ${EVAL_ACCOUNT:}

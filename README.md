@@ -29,6 +29,7 @@ This is a student project being built in stages. What works today and what is st
 | Live site on Google Cloud Run with a Neon database ([how to deploy](docs/deploy.md)) | Set up in Terraform and a Deploy workflow; not deployed yet |
 | Reminders: a daily digest in your own Gmail inbox, and a "Needs attention" panel (deadlines in the next two days, bounced applications, no reply for 14 days), with snooze and done buttons and digest settings | Built and tested; the first real digest still to do |
 | Browser notifications for the same reminders (once per item, never between 21:00 and 08:00), turned on per browser in Settings | Built and tested; needs VAPID keys, and not yet tried in a real browser |
+| AI accuracy check: scores the sorting against 50 hand-labelled emails, next to the plan's targets ([how to run it](ai-testset/README.md#measuring-accuracy)) | Built and tested; no real score yet, as it needs the API key |
 
 The description above is the goal, not what the app does yet.
 

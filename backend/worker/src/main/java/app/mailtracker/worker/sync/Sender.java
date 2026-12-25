@@ -4,9 +4,9 @@ package app.mailtracker.worker.sync;
  * The sender from a From header such as {@code "Jane Doe" <jane@acme.com>}.
  * Gmail has already decoded any =?UTF-8?...?= encoding.
  */
-record Sender(String email, String name) {
+public record Sender(String email, String name) {
 
-    static Sender parse(String header) {
+    public static Sender parse(String header) {
         if (header == null || header.isBlank()) {
             return new Sender(null, null);
         }
